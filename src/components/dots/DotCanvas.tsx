@@ -24,6 +24,53 @@ export type RevealOptions = {
   delay?: number;
 };
 
+/** Per-dot multipliers an effect writes each frame. */
+export type DotFxOut = { a: number; s: number; tint: number };
+
+/** Read-only view of a drawn layer, for effects that look at the art as a whole (e.g. reflections). */
+export type DotFxLayer = {
+  x: Float32Array;
+  y: Float32Array;
+  d: Float32Array;
+  a: Float32Array;
+  count: number;
+  ox: number;
+  oy: number;
+};
+
+/**
+ * Optional shading pass over the art: brightness, size and a tint per dot, plus extra
+ * procedurally generated layers. Kept outside the JSON `sources` key, so pass a stable object.
+ */
+export type DotFx = {
+  /** Keep drawing every frame while visible (time-based effect). */
+  animated?: boolean;
+  /** Colour mixed into a layer's colour by `out.tint` (0–1). */
+  tint?: string;
+  /** Layers appended after `sources`, built once the sources have loaded. */
+  extra?: (loaded: DotLayer[]) => { layer: DotLayer; color?: string; behind?: boolean }[];
+  /** Once per frame before any dot (t in seconds). */
+  frame?: (t: number, layers: DotFxLayer[], morph: number) => void;
+  /** Per dot; x/y in design units including the layer offset. `out` starts at a=1, s=1, tint=0. */
+  dot: (layer: number, i: number, x: number, y: number, t: number, out: DotFxOut) => void;
+};
+
+const TINT_STEPS = 12;
+function hexRgb(hex: string): [number, number, number] {
+  let h = hex.replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function tintRamp(from: string, to: string) {
+  const a = hexRgb(from);
+  const b = hexRgb(to);
+  return Array.from({ length: TINT_STEPS + 1 }, (_, k) => {
+    const t = k / TINT_STEPS;
+    return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * t)).join(" ")})`;
+  });
+}
+
 export type DotCanvasControl = {
   /** 0 = source shape, 1 = `morphTo` shape. */
   setMorph: (progress: number) => void;
@@ -49,6 +96,8 @@ export type DotCanvasProps = {
   lens?: boolean;
   /** Radius of pointer influence in design units. */
   pointerRadius?: number;
+  /** Shading / extra layers, see `DotFx`. */
+  fx?: DotFx;
   /** Imperative handle for scroll-driven effects (no React re-render per frame). */
   controlRef?: RefObject<DotCanvasControl | null>;
   className?: string;
@@ -58,6 +107,7 @@ export type DotCanvasProps = {
 
 type Layer = {
   color: string;
+  ramp?: string[];
   count: number;
   space: [number, number];
   // Current geometry (rewritten every frame for morph layers).
@@ -116,6 +166,7 @@ export function DotCanvas({
   lens = false,
   pointerRadius = 90,
   controlRef,
+  fx,
   className,
   label,
 }: DotCanvasProps) {
@@ -133,8 +184,11 @@ export function DotCanvas({
     const srcs = JSON.parse(key) as DotSource[];
     const rv = revealKey === "off" ? null : (JSON.parse(revealKey) as RevealOptions);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fxStill = reduceMotion;
 
     let layers: Layer[] = [];
+    // Draw order (indices into layers): extra layers marked `behind` come first.
+    let order: number[] = [];
     let raf = 0;
     let disposed = false;
     let visible = true;
@@ -205,8 +259,15 @@ export function DotCanvas({
       for (let k = ripples.length - 1; k >= 0; k--) if (now - ripples[k].t0 > RIPPLE_MS) ripples.splice(k, 1);
       let moving = false;
 
-      for (const l of layers) {
+      const tSec = fxStill ? 0 : now / 1000;
+      if (fx?.frame) fx.frame(tSec, layers, morphP);
+      const out: DotFxOut = { a: 1, s: 1, tint: 0 };
+
+      for (const li of order) {
+        const l = layers[li];
         ctx.fillStyle = l.color;
+        let fill = -1;
+        const ramp = l.ramp;
         const { d, a, count, revealDelay, ox, oy, sx, sy, vx, vy } = l;
         const x = l.x, y = l.y;
         for (let i = 0; i < count; i++) {
@@ -220,6 +281,22 @@ export function DotCanvas({
           let alpha = a[i] * k;
           if (alpha < 0.01) continue;
           const hx = x[i] + ox, hy = y[i] + oy;
+          if (fx) {
+            out.a = 1;
+            out.s = 1;
+            out.tint = 0;
+            fx.dot(li, i, hx, hy, tSec, out);
+            alpha *= out.a;
+            r *= out.s;
+            if (alpha < 0.01) continue;
+            if (ramp) {
+              const b = Math.round((out.tint < 0 ? 0 : out.tint > 1 ? 1 : out.tint) * TINT_STEPS);
+              if (b !== fill) {
+                fill = b;
+                ctx.fillStyle = ramp[b];
+              }
+            }
+          }
           let f = 0;
           let tx = 0, ty = 0;
           if (ps > 0.001) {
@@ -267,7 +344,7 @@ export function DotCanvas({
           }
           const pr = r * scale;
           if (pr < 0.15) continue;
-          ctx.globalAlpha = alpha;
+          ctx.globalAlpha = alpha > 1 ? 1 : alpha;
           ctx.beginPath();
           ctx.arc(offX + (hx + sx[i]) * scale, offY + (hy + sy[i]) * scale, pr, 0, Math.PI * 2);
           ctx.fill();
@@ -287,7 +364,7 @@ export function DotCanvas({
       draw(now);
       const pointerSettled =
         Math.abs(pointer.target - pointer.strength) < 0.002 && Math.abs(pointer.tx - pointer.x) < 0.5;
-      const busy = !pointerSettled || springsActive || ripples.length > 0;
+      const busy = !pointerSettled || springsActive || ripples.length > 0 || (!!fx?.animated && !fxStill);
       if (visible && (!revealDone || busy)) raf = requestAnimationFrame(tick);
     };
 
@@ -395,6 +472,20 @@ export function DotCanvas({
           l.revealDelay = revealDelays(l);
           return l;
         });
+        if (fx?.extra) {
+          const base = srcs.map((s) => byIndex.get(s.src) as DotLayer);
+          const behind: number[] = [];
+          const front: number[] = [];
+          for (const { layer: g, color = "#fff", behind: back } of fx.extra(base)) {
+            const c = g.count;
+            const l: Layer = { color, count: c, space: g.space, x: g.x, y: g.y, d: g.d, a: g.a, revealDelay: new Float32Array(0), ox: 0, oy: 0, sx: new Float32Array(c), sy: new Float32Array(c), vx: new Float32Array(c), vy: new Float32Array(c) };
+            l.revealDelay = revealDelays(l);
+            (back ? behind : front).push(layers.length);
+            layers.push(l);
+          }
+          order = [...behind, ...srcs.map((_, i) => i), ...front];
+        } else order = layers.map((_, i) => i);
+        if (fx?.tint) for (const l of layers) l.ramp = tintRamp(l.color, fx.tint);
         for (const [i, [dx, dy]] of Object.entries(pendingOffsets)) {
           const l = layers[Number(i)];
           if (l) {
@@ -432,7 +523,7 @@ export function DotCanvas({
     };
     // Primitive keys stand in for the array/object props.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, vbKey, fit, align[0], align[1], revealKey, interactive, lens, pointerRadius, controlRef]);
+  }, [key, vbKey, fit, align[0], align[1], revealKey, interactive, lens, pointerRadius, controlRef, fx]);
 
   return (
     <canvas

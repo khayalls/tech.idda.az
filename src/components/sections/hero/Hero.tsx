@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import type { DotCanvasControl } from "@/components/dots/DotCanvas";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { watchLines, type SplitLines } from "@/lib/split-lines";
 import { HeroArt } from "./HeroArt";
+import { HeroVariantSwitch, readHeroVariant } from "./HeroVariantSwitch";
+import type { HeroVariant } from "./hero-fx";
 
 // Film grain over the gradient (Figma: texture layer at 20%).
 const GRAIN =
@@ -39,6 +41,12 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const artRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<DotCanvasControl | null>(null);
+  // Design exploration: ?hero=flame|light|lake|pulse (not linked anywhere).
+  const [variant, setVariant] = useState<HeroVariant | null>(null);
+  useEffect(() => {
+    const sync = () => setVariant(readHeroVariant());
+    sync();
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -238,10 +246,11 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
               ref={artRef}
               className="relative mt-auto w-full shrink-0 xl:absolute xl:right-0 xl:bottom-0 xl:max-w-[1440px]"
             >
-              <HeroArt className="w-full" controlRef={dotsRef} />
+              <HeroArt className="w-full" controlRef={dotsRef} variant={variant ?? "base"} />
             </div>
           </div>
 
+          {variant && variant !== "base" && <HeroVariantSwitch value={variant} />}
           <div
             ref={dimRef}
             aria-hidden="true"

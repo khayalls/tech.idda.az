@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { DotCanvas, type DotCanvasControl } from "@/components/dots/DotCanvas";
+import { createHeroFx, type HeroVariant } from "./hero-fx";
 
 // Regions of the 1440×900 hero design space.
 // Headroom above the towers so the art can drift up without clipping; the ground continues below
@@ -18,11 +19,13 @@ const SOURCES = [
 type Props = {
   className?: string;
   controlRef?: RefObject<DotCanvasControl | null>;
+  variant?: HeroVariant;
 };
 
 /** Flame Towers ↔ Maiden Tower as halftone dots on a dotted hill. */
-export function HeroArt({ className = "", controlRef }: Props) {
+export function HeroArt({ className = "", controlRef, variant = "base" }: Props) {
   const [wide, setWide] = useState<boolean | null>(null);
+  const fx = useMemo(() => createHeroFx(variant), [variant]);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1280px)");
@@ -46,6 +49,7 @@ export function HeroArt({ className = "", controlRef }: Props) {
           lens
           pointerRadius={110}
           controlRef={controlRef}
+          fx={fx}
           reveal={{ from: "bottom", sweep: 1600, duration: 900, jitter: 500, delay: 200 }}
           className="block size-full"
         />
