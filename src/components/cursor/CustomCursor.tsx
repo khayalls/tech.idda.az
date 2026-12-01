@@ -77,6 +77,7 @@ export function CustomCursor() {
     const box = { x: 0, y: 0, w: 0, h: 0, k: 0 };
     let target: HTMLElement | null = null;
     let onText = false;
+    let lightTarget = false;
     let dark = true;
     let hoverK = 0;
     let vis = 0;
@@ -122,7 +123,8 @@ export function CustomCursor() {
       dark = under?.closest<HTMLElement>("[data-header]")?.dataset.header === "dark";
       // A light element (e.g. the white hero button) on a dark section still needs dark ink
       // (not for the crosshair: its brackets sit outside the element, on the section).
-      if (variant !== "cross" && dark && target && isLight(getComputedStyle(target).backgroundColor)) dark = false;
+      lightTarget = !!target && dark && isLight(getComputedStyle(target).backgroundColor);
+      if (variant !== "cross" && variant !== "trail" && lightTarget) dark = false;
     };
 
     const tick = () => {
@@ -133,6 +135,8 @@ export function CustomCursor() {
       hoverK = lerp(hoverK, target ? 1 : 0, reduce ? 1 : 0.18);
       el.style.opacity = vis.toFixed(3);
       el.style.setProperty("--c", dark ? WHITE : INK);
+      // Opposite colour for the halo, so the dots stay visible over same-coloured art or buttons.
+      el.style.setProperty("--o", dark ? INK : WHITE);
       const f = reduce ? 1 : 0.2;
       let busy = Math.abs(vis - show) > 0.01 || Math.abs(hoverK - (target ? 1 : 0)) > 0.01;
 
@@ -181,6 +185,8 @@ export function CustomCursor() {
       if (variant === "trail") {
         // A chain of halftone dots: each follows the one before it.
         let px = m.x, py = m.y;
+        // Dots over a light element (the white button) switch to dark ink; the rest stay as is.
+        const lb = lightTarget && target ? target.getBoundingClientRect() : null;
         trail.forEach((p, i) => {
           const k = reduce ? 1 : i === 0 ? 0.55 : 0.42;
           p.x = lerp(p.x, px, k);
@@ -189,15 +195,15 @@ export function CustomCursor() {
           py = p.y;
           const t = i / (TRAIL - 1);
           const head = i === 0;
-          const d = head ? 8 + 26 * hoverK : (7 - 5 * t) * (1 - 0.6 * hoverK);
+          // Over links and buttons the whole chain just grows a little; no other deformation.
+          const d = (head ? 8 : 7 - 5 * t) * (1 + 0.6 * hoverK);
           const n = parts.trail[i];
           n.style.width = n.style.height = `${d}px`;
           n.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, -50%) scale(${head && m.down ? 0.8 : 1})`;
           n.style.opacity = head ? "1" : (0.85 * (1 - t)).toFixed(3);
-          if (head) {
-            n.style.backgroundColor = `rgb(var(--c) / ${(1 - 0.85 * hoverK).toFixed(3)})`;
-            n.style.boxShadow = `inset 0 0 0 1.5px rgb(var(--c) / ${hoverK.toFixed(3)})`;
-          }
+          const inv = !!lb && p.x > lb.left && p.x < lb.right && p.y > lb.top && p.y < lb.bottom;
+          n.style.setProperty("--c", inv ? INK : "inherit");
+          n.style.setProperty("--o", inv ? WHITE : "inherit");
         });
         const tail = trail[TRAIL - 1];
         busy ||= Math.hypot(tail.x - m.x, tail.y - m.y) > 0.3;
@@ -265,7 +271,7 @@ export function CustomCursor() {
         <div
           ref={root}
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[9999] opacity-0 [--c:255_255_255]"
+          className="pointer-events-none fixed inset-0 z-[9999] opacity-0 [--c:255_255_255] [--o:10_26_77]"
         >
           {variant === "ring" && (
             <>
@@ -281,7 +287,15 @@ export function CustomCursor() {
           )}
           {variant === "trail" &&
             Array.from({ length: TRAIL }, (_, i) => (
-              <span key={i} data-c="trail" className="absolute top-0 left-0 rounded-full bg-[rgb(var(--c))]" />
+              <span
+                key={i}
+                data-c="trail"
+                className={`absolute top-0 left-0 rounded-full bg-[rgb(var(--c))] ${
+                  i === 0
+                    ? "shadow-[0_0_0_2px_rgb(var(--o)/0.75),0_0_12px_rgb(var(--o)/0.45)]"
+                    : "shadow-[0_0_0_1px_rgb(var(--o)/0.55)]"
+                }`}
+              />
             ))}
           {variant === "cross" && (
             <>
