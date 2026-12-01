@@ -81,7 +81,10 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
       if (titleLines) {
         const n = titleLines.moves.length;
         // A line also fades by position, so it is gone before it slides under the header.
-        const near = (el: HTMLElement) => ss(vh * 0.3, 88, el.getBoundingClientRect().top);
+        // Only once scrolling has started: on phones the headline's top lines already rest in
+        // that band, and must stay sharp on load.
+        const moving = ss(0, 0.06, tp);
+        const near = (el: HTMLElement) => moving * ss(vh * 0.3, 88, el.getBoundingClientRect().top);
         titleLines.moves.forEach((m, i) => {
           const k = Math.max(ss(0.1 + i * 0.05, 0.36 + i * 0.05, tp), near(titleLines!.masks[i]));
           m.style.opacity = k ? String(1 - k) : "";

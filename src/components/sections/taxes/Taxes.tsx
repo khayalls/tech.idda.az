@@ -5,8 +5,8 @@ import type { Dictionary } from "@/i18n/dictionaries";
 
 /**
  * 03 — 0% for 20 years. A large flat dot-matrix "0%" (same language as the footer wordmark:
- * pointer lens, click ripple, idle glint) stays pinned; the five taxes scroll past line by line. On phones the figure pins as a compact panel
- * under the header and the list slides beneath it.
+ * pointer lens, click ripple, idle glint) stays pinned; the five taxes scroll past line by line. On phones nothing pins: the figure sits on
+ * top and the list follows in normal flow.
  *
  * It overlaps the end of the Mission pin (no own background, above it): while the map wipes away
  * upwards, this content is already rising in from below, so no empty sheet sits in between.
@@ -20,10 +20,10 @@ export function Taxes({ t }: { t: Dictionary["taxes"] }) {
       className="relative z-20 -mt-[50svh] -scroll-mt-[50svh] text-primary"
     >
       <div className="container-page section-y grid-page gap-y-16 md:gap-y-24">
-        {/* Phones: one tall column so the panel can pin. md+: `contents` → two grid columns. */}
+        {/* Phones: one column, figure then list. md+: `contents` → two grid columns. */}
         <div className="col-span-full md:contents">
           <div className="contents md:block md:col-span-4 xl:col-span-5">
-            <StickyFade className="sticky top-20 z-10 -mx-(--page-margin) bg-page px-(--page-margin) pt-4 pb-6 md:top-[max(128px,calc(50svh-200px))] md:mx-0 md:bg-transparent md:p-0">
+            <StickyFade className="md:sticky md:top-[max(128px,calc(50svh-200px))]">
               <h2 className="sr-only">{t.label}</h2>
               <DotWordmark
                 text="0%"
@@ -35,15 +35,10 @@ export function Taxes({ t }: { t: Dictionary["taxes"] }) {
               <p aria-hidden="true" className="mt-4 text-heading-m text-secondary md:mt-6 md:text-heading-l">
                 {t.sub}
               </p>
-              {/* Soft edge so the list dissolves under the pinned panel on phones. */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-full h-12 bg-linear-to-b from-page to-transparent md:hidden"
-              />
             </StickyFade>
           </div>
 
-          <ul className="mt-16 flex flex-col gap-24 pb-[45svh] md:col-span-4 md:mt-0 md:gap-32 md:pt-24 md:pb-24 xl:pb-32 xl:col-span-6 xl:col-start-7 xl:gap-40">
+          <ul className="mt-14 flex flex-col gap-16 md:col-span-4 md:mt-0 md:gap-32 md:pt-24 md:pb-24 xl:pb-32 xl:col-span-6 xl:col-start-7 xl:gap-40">
             {t.items.map((item) => (
               <li key={item.title} className="flex flex-col gap-4">
                 <ScrollLines as="h3" className="text-heading-l md:text-heading-xl">
