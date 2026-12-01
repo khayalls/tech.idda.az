@@ -196,12 +196,15 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
-    /* No rubber-band gap: overscroll above shows the hero blue, below shows the page colour. */
-    overscroll-behavior-y: none;
+    /* No rubber-band gap: overscroll above shows the hero blue, below shows the page colour.
+       Horizontally the page never scrolls, so a sideways trackpad drag must not shift it either. */
+    overscroll-behavior: none;
     background: linear-gradient(to bottom, var(--color-blue-600) 50%, var(--bg-page) 50%);
   }
 
   body {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
     background: var(--bg-page);
     color: var(--text-primary);
     font-family: var(--font-sans);
