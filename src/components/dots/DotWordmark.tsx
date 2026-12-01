@@ -33,10 +33,12 @@ type Props = {
   align?: number;
   /** CSS custom property holding a side inset for the word (the grid still fills the canvas). */
   insetVar?: string;
+  /** Draw the unlit LED grid around the word (and light it under the pointer). Defaults to true. */
+  grid?: boolean;
   className?: string;
 };
 
-export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, className }: Props) {
+export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = true, className }: Props) {
   const PITCH = pitch;
   const TEXT = text;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -190,6 +192,8 @@ export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, className 
           const b = Math.min(B - 1, Math.floor((x0 / W) * B));
           onPaths[b].moveTo(x + r, y);
           onPaths[b].arc(x, y, r, 0, Math.PI * 2);
+        } else if (!grid) {
+          continue;
         } else if (lens + ring > 0.05) {
           const r = 1.1 + 1.6 * (lens + ring);
           litPath.moveTo(x + r, y);
@@ -265,7 +269,7 @@ export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, className 
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("pointerdown", onDown);
     };
-  }, [PITCH, TEXT, align, insetVar]);
+  }, [PITCH, TEXT, align, insetVar, grid]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }
