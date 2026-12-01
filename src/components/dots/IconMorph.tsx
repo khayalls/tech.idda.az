@@ -16,7 +16,7 @@ export type IconMorphControl = {
   setPosition: (pos: number) => void;
 };
 
-const CELLS = 52; // lattice cells across
+const DEFAULT_CELLS = 52; // lattice cells across
 const LINE = 5; // stroke width in the 100-unit icon space
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -181,10 +181,12 @@ type Props = {
   /** light: brand gradient on the page grey · dark: pale → bright blue on night blue. */
   tone?: "light" | "dark";
   controlRef: RefObject<IconMorphControl | null>;
+  /** Lattice cells across; fewer cells give bigger, coarser dots. */
+  cells?: number;
   className?: string;
 };
 
-export function IconMorph({ names, tone = "light", controlRef, className }: Props) {
+export function IconMorph({ names, tone = "light", controlRef, cells = DEFAULT_CELLS, className }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const key = names.join(",");
 
@@ -194,6 +196,7 @@ export function IconMorph({ names, tone = "light", controlRef, className }: Prop
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const CELLS = cells;
     const list = key.split(",");
     const n = CELLS * CELLS;
 
@@ -371,7 +374,7 @@ export function IconMorph({ names, tone = "light", controlRef, className }: Prop
       canvas.removeEventListener("pointerleave", onLeave);
       controlRef.current = null;
     };
-  }, [key, tone, controlRef]);
+  }, [key, tone, controlRef, cells]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }

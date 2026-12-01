@@ -121,7 +121,8 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
               <IconMorph
                 names={t.items.map((item) => item.icon as IconName)}
                 controlRef={iconRef}
-                className="block aspect-square w-24 touch-pan-y md:w-[clamp(160px,14vw,220px)]"
+                cells={40}
+                className="block aspect-square w-32 touch-pan-y md:w-[clamp(220px,22vw,340px)]"
               />
             </div>
             <div
