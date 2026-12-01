@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { locales, localePath, defaultLocale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
+import { CustomCursor } from "@/components/cursor/CustomCursor";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body>
         <SmoothScroll />
         {children}
+        <CustomCursor />
       </body>
     </html>
   );

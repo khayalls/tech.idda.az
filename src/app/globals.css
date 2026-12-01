@@ -232,3 +232,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Custom cursor exploration (?cursor=…): hide the system pointer, keep the text caret. */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+html.has-custom-cursor :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
