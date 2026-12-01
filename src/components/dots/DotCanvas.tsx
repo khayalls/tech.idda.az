@@ -22,7 +22,22 @@ export type RevealOptions = {
   /** Random per-dot offset (ms) so the wave feels organic. */
   jitter?: number;
   delay?: number;
+  /**
+   * "wave" (default): dots fade and grow in one by one along `from`.
+   * "wipe": the reverse of the globe's exit — a soft halftone edge crosses the viewport and
+   * dots grow from nothing as it passes (size only; `duration` is the whole wipe, `from` is
+   * "top" or "bottom", jitter/sweep are unused).
+   */
+  mode?: "wave" | "wipe";
 };
+
+/** Width of the wipe's soft edge as a share of the viewport height (same as the globe exit). */
+const WIPE_BAND = 0.4;
+/** Wipe edge start / end in viewport heights (a little beyond the screen on both sides). */
+const WIPE_FROM = -0.45;
+const WIPE_TO = 1.1;
+/** Gentle in-out easing: the edge keeps a steady pace while it crosses the art. */
+const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
 /** Per-dot multipliers an effect writes each frame. */
 export type DotFxOut = { a: number; s: number; tint: number };
@@ -100,6 +115,8 @@ export type DotCanvasProps = {
   pointerRadius?: number;
   /** Shading / extra layers, see `DotFx`. */
   fx?: DotFx;
+  /** Called with the time (performance.now) the reveal starts, once the dot data is ready. */
+  onRevealStart?: (t: number) => void;
   /** Imperative handle for scroll-driven effects (no React re-render per frame). */
   controlRef?: RefObject<DotCanvasControl | null>;
   className?: string;
@@ -169,6 +186,7 @@ export function DotCanvas({
   ripple = true,
   pointerRadius = 90,
   controlRef,
+  onRevealStart,
   fx,
   className,
   label,
@@ -204,6 +222,7 @@ export function DotCanvas({
 
     // Layout state (CSS pixels).
     let cssW = 0;
+    let canvasTop = 0;
     let cssH = 0;
     let scale = 1;
     let offX = 0;
@@ -216,6 +235,7 @@ export function DotCanvas({
 
     const layout = () => {
       const rect = canvas.getBoundingClientRect();
+      canvasTop = rect.top;
       cssW = rect.width;
       cssH = rect.height;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -262,6 +282,18 @@ export function DotCanvas({
       for (let k = ripples.length - 1; k >= 0; k--) if (now - ripples[k].t0 > RIPPLE_MS) ripples.splice(k, 1);
       let moving = false;
 
+      // Wipe edge in viewport px; dots below it (from "top") or above it (from "bottom") are not in yet.
+      const wipe = !revealDone && rv?.mode === "wipe";
+      let wipeEdge = 0;
+      let wipeBand = 1;
+      const wipeDown = rv?.from !== "bottom";
+      if (wipe) {
+        const vh = window.innerHeight;
+        const p = Math.min(1, Math.max(0, (elapsed - (rv?.delay ?? 0)) / (rv?.duration ?? 1400)));
+        const e = WIPE_FROM + (WIPE_TO - WIPE_FROM) * easeSine(p);
+        wipeEdge = vh * (wipeDown ? e : 1 - e);
+        wipeBand = 1 / (vh * WIPE_BAND);
+      }
       const tSec = fxStill ? 0 : now / 1000;
       if (fx?.frame) fx.frame(tSec, layers, morphP);
       const out: DotFxOut = { a: 1, s: 1, tint: 0 };
@@ -275,13 +307,22 @@ export function DotCanvas({
         const x = l.x, y = l.y;
         for (let i = 0; i < count; i++) {
           let k = 1;
-          if (!revealDone) {
+          let ka = 1;
+          if (wipe) {
+            const vy = canvasTop + offY + (y[i] + oy) * scale;
+            const dd = (wipeDown ? vy - wipeEdge : wipeEdge - vy) * wipeBand + (hash(i * 7 + li * 131) - 0.5) * 0.35;
+            if (dd >= 1) continue;
+            if (dd > 0) {
+              k = 1 - dd * dd * (3 - 2 * dd);
+              if (k < 0.04) continue;
+            }
+          } else if (!revealDone) {
             const p = (elapsed - revealDelay[i]) / dur;
             if (p <= 0) continue;
-            k = p >= 1 ? 1 : easeOut(p);
+            k = ka = p >= 1 ? 1 : easeOut(p);
           }
           let r = d[i] * 0.5 * k;
-          let alpha = a[i] * k;
+          let alpha = a[i] * ka;
           if (alpha < 0.01) continue;
           const hx = x[i] + ox, hy = y[i] + oy;
           if (fx) {
@@ -498,9 +539,10 @@ export function DotCanvas({
         }
         let last = 0;
         for (const l of layers) for (const v of l.revealDelay) if (v > last) last = v;
-        revealEnd = last + (rv?.duration ?? 700);
+        revealEnd = rv?.mode === "wipe" ? (rv.delay ?? 0) + (rv.duration ?? 1400) : last + (rv?.duration ?? 700);
         layout();
         start = performance.now();
+        onRevealStart?.(start);
         ro.observe(canvas);
         io.observe(canvas);
         if (interactive && !reduceMotion && window.matchMedia("(hover: hover)").matches) {

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState, type RefObject } from "react";
+import { preload } from "react-dom";
 import { DotCanvas, type DotCanvasControl } from "@/components/dots/DotCanvas";
+import { startHeroIntro } from "./intro-clock";
 import { createHeroFx, type HeroVariant } from "./hero-fx";
 
 // Regions of the 1440×900 hero design space.
@@ -16,6 +18,12 @@ const SOURCES = [
   { src: "/dots/flame-towers.json", morphTo: "/dots/maiden-tower.json", color: "#ffffff" },
 ];
 
+/**
+ * Intro: the reverse of the globe's exit — a soft halftone edge travels down the screen and the
+ * dots grow in behind it. Shared with the starfield so sky and art arrive together.
+ */
+export const HERO_INTRO = { mode: "wipe", from: "top", duration: 1600, delay: 0 } as const;
+
 type Props = {
   className?: string;
   controlRef?: RefObject<DotCanvasControl | null>;
@@ -26,6 +34,9 @@ type Props = {
 export function HeroArt({ className = "", controlRef, variant = "base" }: Props) {
   const [wide, setWide] = useState<boolean | null>(null);
   const fx = useMemo(() => createHeroFx(variant), [variant]);
+  // Start downloading the dot data with the HTML (a <link rel=preload> in the head) instead of
+  // after hydration; DotCanvas' fetch() then reuses the response.
+  for (const s of SOURCES) for (const f of [s.src, s.morphTo]) if (f) preload(f, { as: "fetch", crossOrigin: "anonymous" });
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1280px)");
@@ -51,7 +62,8 @@ export function HeroArt({ className = "", controlRef, variant = "base" }: Props)
           pointerRadius={110}
           controlRef={controlRef}
           fx={fx}
-          reveal={{ from: "bottom", sweep: 1600, duration: 900, jitter: 500, delay: 200 }}
+          reveal={HERO_INTRO}
+          onRevealStart={startHeroIntro}
           className="block size-full"
         />
       )}

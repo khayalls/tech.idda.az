@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { heroIntroStart, startHeroIntro, WIPE_FROM, WIPE_TO, wipeEase } from "./intro-clock";
 
 /** One star per this many CSS px² of hero area (≈ 520 stars at 1440×900). */
 const DENSITY = 2500;
@@ -24,12 +25,25 @@ const rand = (i: number) => {
   return s - Math.floor(s);
 };
 
+type Props = {
+  className?: string;
+  /** Intro: the hero art's wipe (soft edge travelling down, dots growing in), in ms. */
+  wipe?: { duration: number; delay?: number };
+};
+
+/** Same edge as DotCanvas' "wipe" reveal, so the sky and the art come in as one. */
+const WIPE_BAND = 0.4;
+/** If the art has not started the intro by then (ms after mount), the sky starts on its own. */
+const WIPE_FALLBACK = 2500;
+
 /**
  * Night sky behind the hero: small, clean stars spread over the whole viewport. Each one
  * drifts slowly on its own wandering heading and breathes gently. Decorative (aria-hidden);
  * stops on prefers-reduced-motion and while off-screen.
  */
-export function HeroStars({ className = "" }: { className?: string }) {
+export function HeroStars({ className = "", wipe }: Props) {
+  const wipeMs = wipe?.duration ?? 0;
+  const wipeDelay = wipe?.delay ?? 0;
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -44,6 +58,8 @@ export function HeroStars({ className = "" }: { className?: string }) {
     let raf = 0;
     let last = 0;
     let visible = true;
+    let top = 0;
+    const born = performance.now();
 
     const seed = () => {
       const n = Math.round((w * h) / DENSITY);
@@ -66,6 +82,7 @@ export function HeroStars({ className = "" }: { className?: string }) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
+      top = rect.top;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const changed = Math.abs(rect.width - w) > 1 || Math.abs(rect.height - h) > 1;
       w = rect.width;
@@ -80,6 +97,19 @@ export function HeroStars({ className = "" }: { className?: string }) {
     const draw = (now: number, dt: number) => {
       const t = now / 1000;
       ctx.clearRect(0, 0, w, h);
+      // Intro wipe (skipped with reduced motion): stars below the edge are not in yet.
+      let edge = Infinity;
+      let band = 1;
+      if (wipeMs && !reduce) {
+        if (now - born > WIPE_FALLBACK) startHeroIntro(now);
+        const t0 = heroIntroStart();
+        const p = t0 === undefined ? 0 : Math.min(1, Math.max(0, (now - t0 - wipeDelay) / wipeMs));
+        if (p < 1) {
+          const vh = window.innerHeight;
+          edge = vh * (WIPE_FROM + (WIPE_TO - WIPE_FROM) * wipeEase(p));
+          band = 1 / (vh * WIPE_BAND);
+        }
+      }
       for (const s of stars) {
         if (dt) {
           // Heading turns slowly and differently for every star: a calm random walk.
@@ -91,11 +121,17 @@ export function HeroStars({ className = "" }: { className?: string }) {
           if (s.y < -4) s.y += h + 8;
           else if (s.y > h + 4) s.y -= h + 8;
         }
+        let grow = 1;
+        if (edge !== Infinity) {
+          const d = (top + s.y - edge) * band + (s.seed % 1 - 0.5) * 0.35;
+          if (d >= 1) continue;
+          if (d > 0) grow = 1 - d * d * (3 - 2 * d);
+        }
         const k = reduce ? 1 : 0.6 + 0.4 * Math.sin(t * s.tw + s.ph);
         ctx.globalAlpha = s.a * k;
         ctx.fillStyle = s.cool ? "#cfeeff" : "#ffffff";
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, s.r * grow, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -127,7 +163,7 @@ export function HeroStars({ className = "" }: { className?: string }) {
       ro.disconnect();
       io.disconnect();
     };
-  }, []);
+  }, [wipeMs, wipeDelay]);
 
   return <canvas ref={ref} aria-hidden="true" className={className} />;
 }
