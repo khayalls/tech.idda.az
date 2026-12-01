@@ -91,7 +91,7 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
       style={{ height: `${100 + n * STEP_SVH}svh` }}
     >
       <div ref={stageRef} className="sticky top-0 flex h-svh items-center bg-page">
-        <div className="container-page flex flex-col gap-8 pt-16 md:flex-row md:items-center md:justify-center md:gap-12 md:pt-0 xl:gap-16">
+        <div className="container-page flex flex-col gap-8 pt-16 md:flex-row md:items-center md:justify-center md:gap-6 md:pt-0 xl:gap-8">
           <h2 className="sr-only">{t.title}</h2>
 
           {/* Left: titles, right-aligned towards the visual. */}
@@ -122,6 +122,7 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
                 names={t.items.map((item) => item.icon as IconName)}
                 controlRef={iconRef}
                 cells={40}
+                grid={false}
                 className="block aspect-square w-32 touch-pan-y md:w-[clamp(220px,22vw,340px)]"
               />
             </div>

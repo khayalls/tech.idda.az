@@ -183,10 +183,12 @@ type Props = {
   controlRef: RefObject<IconMorphControl | null>;
   /** Lattice cells across; fewer cells give bigger, coarser dots. */
   cells?: number;
+  /** Draw the unlit LED board behind the icon. Defaults to true. */
+  grid?: boolean;
   className?: string;
 };
 
-export function IconMorph({ names, tone = "light", controlRef, cells = DEFAULT_CELLS, className }: Props) {
+export function IconMorph({ names, tone = "light", controlRef, cells = DEFAULT_CELLS, grid = true, className }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const key = names.join(",");
 
@@ -300,6 +302,7 @@ export function IconMorph({ names, tone = "light", controlRef, cells = DEFAULT_C
           let v = a[c] + (b[c] - a[c]) * e;
           const x = x0 + sx[c], y = y0 + sy[c];
           if (v < 0.06) {
+            if (!grid) continue;
             const r = rOff * (1 + 1.4 * f);
             offPath.moveTo(x + r, y);
             offPath.arc(x, y, r, 0, Math.PI * 2);
@@ -374,7 +377,7 @@ export function IconMorph({ names, tone = "light", controlRef, cells = DEFAULT_C
       canvas.removeEventListener("pointerleave", onLeave);
       controlRef.current = null;
     };
-  }, [key, tone, controlRef, cells]);
+  }, [key, tone, controlRef, cells, grid]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }
