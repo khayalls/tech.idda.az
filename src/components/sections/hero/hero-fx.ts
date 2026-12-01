@@ -100,28 +100,24 @@ function flameFx(): DotFx {
   };
 }
 
-// ─── B · İşıq: light from the cyan glow (top right), depth on the ground, night sky ───
+// ─── B · İşıq: light from the cyan glow (top right), depth on the ground ───
+// The starry sky is its own full-hero layer (HeroStars), so it covers the whole viewport.
+
+/**
+ * Top edge of the ground on the left, as a soft S-curve instead of the exported straight steps:
+ * flat on the left, rising between x = 350 and 1000 and settling flat under the first tower.
+ * It always stays on or below the exported edge, so it only trims dots, never needs new ones.
+ */
+const groundEdge = (x: number) => 873 - 66 * ss(350, 1000, x);
+
 function lightFx(): DotFx {
   const LX = 1320, LY = 140;
-  const phase: number[] = [];
+  let drift = 0;
   return {
     animated: true,
     tint: CYAN_400,
-    extra: () => {
-      const pts: number[][] = [];
-      let k = 0;
-      for (let i = 0; pts.length < 320 && i < 4000; i++) {
-        const x = hash(i * 3 + 1) * 1440;
-        const y = 225 + Math.pow(hash(i * 3 + 2), 1.4) * 520;
-        if (nearTowers(x, y)) continue;
-        // Fewer stars behind the headline (left) and low near the horizon.
-        const keep = 0.25 + 0.75 * ss(300, 1100, x);
-        if (hash(i * 7 + 5) > keep * (1 - ss(620, 760, y))) continue;
-        const big = hash(i * 11 + 3);
-        pts.push([x, y, 1.2 + big * big * 2.4, 0.25 + 0.5 * hash(i * 13 + 1)]);
-        phase.push(hash(k++ * 17 + 4));
-      }
-      return [{ layer: makeLayer(pts), behind: true }];
+    frame: (_t, layers) => {
+      drift = layers[HILL]?.oy ?? 0;
     },
     dot: (layer, i, x, y, t, out) => {
       if (layer === TOWERS) {
@@ -140,16 +136,18 @@ function lightFx(): DotFx {
           out.tint *= 1 - on;
         }
       } else if (layer === HILL) {
+        // Curved ground edge: drop dots above it, soften the first rows below it.
+        const below = y - drift - groundEdge(x);
+        if (below < -3) {
+          out.a = 0;
+          return;
+        }
+        const edge = 0.2 + 0.8 * ss(-3, 20, below);
         const depth = clamp01((y - HORIZON + 6) / 95);
         const lit = clamp01(1 - Math.abs(x - LX) / 900);
-        out.a = 0.3 + 0.7 * depth + 0.25 * lit;
-        out.s = 0.6 + 0.5 * depth;
+        out.a = (0.3 + 0.7 * depth + 0.25 * lit) * edge;
+        out.s = (0.6 + 0.5 * depth) * (0.7 + 0.3 * edge);
         out.tint = (1 - depth) * 0.8;
-      } else {
-        const p = phase[i] ?? 0;
-        const tw = 0.5 + 0.5 * Math.sin(t * (0.5 + p * 1.6) + p * 50);
-        out.a = 0.3 + 0.9 * tw * tw;
-        out.tint = 0.5 * (1 - tw);
       }
     },
   };
@@ -185,7 +183,12 @@ function lakeFx(): DotFx {
       }
       // Normalise by the typical filled cell, not the densest one.
       let sum = 0, n = 0;
-      for (const v of grid) if (v > 0) (sum += v), n++;
+      for (const v of grid) {
+        if (v > 0) {
+          sum += v;
+          n++;
+        }
+      }
       norm = n ? 1 / ((sum / n) * 0.9) : 1;
     },
     dot: (layer, i, x, y, t, out) => {

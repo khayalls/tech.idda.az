@@ -94,6 +94,8 @@ export type DotCanvasProps = {
    * pushed aside on springs and swell; a click sends a ripple through the art.
    */
   lens?: boolean;
+  /** Lens mode: a click sends a ripple through the art. Defaults to true. */
+  ripple?: boolean;
   /** Radius of pointer influence in design units. */
   pointerRadius?: number;
   /** Shading / extra layers, see `DotFx`. */
@@ -164,6 +166,7 @@ export function DotCanvas({
   reveal = { from: "bottom", sweep: 1400, duration: 700, jitter: 400 },
   interactive = false,
   lens = false,
+  ripple = true,
   pointerRadius = 90,
   controlRef,
   fx,
@@ -505,7 +508,7 @@ export function DotCanvas({
           window.addEventListener("pointermove", onMove, { passive: true });
           document.documentElement.addEventListener("pointerleave", onLeave);
         }
-        if (lens && interactive && !reduceMotion) window.addEventListener("pointerdown", onDown, { passive: true });
+        if (lens && ripple && interactive && !reduceMotion) window.addEventListener("pointerdown", onDown, { passive: true });
         if (revealDone) draw(start);
         else kick();
       })
@@ -523,7 +526,7 @@ export function DotCanvas({
     };
     // Primitive keys stand in for the array/object props.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, vbKey, fit, align[0], align[1], revealKey, interactive, lens, pointerRadius, controlRef, fx]);
+  }, [key, vbKey, fit, align[0], align[1], revealKey, interactive, lens, ripple, pointerRadius, controlRef, fx]);
 
   return (
     <canvas

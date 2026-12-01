@@ -47,6 +47,7 @@ export function HeroArt({ className = "", controlRef, variant = "base" }: Props)
           align={[1, 1]}
           interactive
           lens
+          ripple={false}
           pointerRadius={110}
           controlRef={controlRef}
           fx={fx}
