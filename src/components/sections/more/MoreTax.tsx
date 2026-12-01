@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { IconName } from "@/components/dots/DotIcon";
+import { DotIcon, type IconName } from "@/components/dots/DotIcon";
 import { IconMorph, type IconMorphControl } from "@/components/dots/IconMorph";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -12,11 +12,12 @@ const STEP_SVH = 65; // scroll length per benefit (long enough to read each desc
  * icon transforms from one benefit's icon to the next with the scroll (mid-way exactly when the
  * step changes), and the description below it swaps word by word (blur → focus). On the left the
  * active row only changes colour and shifts 8px. Rows are buttons that scroll to their step. At the end the sheet slides up
- * off the next section, which waits pinned underneath.
+ * off the next section, which waits pinned underneath. Phones: a static 2-column grid instead.
  */
 export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   // Fast mode: when steps change in quick succession (fast scrolling), the description swaps as
   // a whole instead of word by word, so it never lags behind the list or gets skipped half-shown.
@@ -30,9 +31,21 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
     const section = sectionRef.current;
     if (!section) return;
     let raf = 0;
+    // Phones get a static grid instead of the pinned walkthrough.
+    const phone = window.matchMedia("(max-width: 767px)");
     const update = () => {
       raf = 0;
       const rect = section.getBoundingClientRect();
+      const sheet = phone.matches ? gridRef.current : stageRef.current;
+      const other = phone.matches ? stageRef.current : gridRef.current;
+      if (other) {
+        other.style.borderRadius = "";
+        other.style.boxShadow = "";
+      }
+      if (phone.matches) {
+        leave(sheet, rect);
+        return;
+      }
       const travel = Math.max(1, rect.height - window.innerHeight);
       const q = Math.min(0.9999, Math.max(0, -rect.top / travel));
       const next = Math.floor(q * n);
@@ -49,15 +62,16 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
         activeRef.current = next;
         setActive(next);
       }
-      // Leaving: the sheet slides up off "Who can apply" (pinned behind it); its bottom corners
-      // round off and it casts a soft shadow onto the layer it uncovers.
-      const stage = stageRef.current;
-      if (stage) {
-        const k = Math.min(1, Math.max(0, (window.innerHeight - rect.bottom) / (window.innerHeight * 0.25)));
-        const r = Math.round(32 * k);
-        stage.style.borderRadius = r ? `0 0 ${r}px ${r}px` : "";
-        stage.style.boxShadow = k ? `0 40px 60px -20px rgb(3 10 38 / ${(0.4 * k).toFixed(3)})` : "";
-      }
+      leave(sheet, rect);
+    };
+    // Leaving: the sheet slides up off "Who can apply" (pinned behind it); its bottom corners
+    // round off and it casts a soft shadow onto the layer it uncovers.
+    const leave = (el: HTMLElement | null, rect: DOMRect) => {
+      if (!el) return;
+      const k = Math.min(1, Math.max(0, (window.innerHeight - rect.bottom) / (window.innerHeight * 0.25)));
+      const r = Math.round(32 * k);
+      el.style.borderRadius = r ? `0 0 ${r}px ${r}px` : "";
+      el.style.boxShadow = k ? `0 40px 60px -20px rgb(3 10 38 / ${(0.4 * k).toFixed(3)})` : "";
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -87,12 +101,27 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
     <section
       ref={sectionRef}
       data-header="light"
-      className="relative z-10 text-primary"
-      style={{ height: `${100 + n * STEP_SVH}svh` }}
+      className="relative z-10 text-primary md:h-(--pin)"
+      style={{ ["--pin" as string]: `${100 + n * STEP_SVH}svh` }}
     >
-      <div ref={stageRef} className="sticky top-0 flex h-svh items-center bg-page">
+      <h2 className="sr-only">{t.title}</h2>
+
+      {/* Phones: a plain 2-column grid, three benefits per column. Subgrid rows keep icons,
+          titles and descriptions on shared lines across both columns. */}
+      <div ref={gridRef} className="min-h-svh bg-page md:hidden">
+        <ul className="container-page section-y grid grid-cols-2 gap-x-4 gap-y-12">
+          {t.items.map((item, i) => (
+            <li key={item.title} className="row-span-3 grid grid-rows-subgrid gap-y-3">
+              <DotIcon name={item.icon as IconName} id={`more-${i}`} className="size-11" />
+              <h3 className="text-body-m text-primary">{item.title}</h3>
+              <p className="text-caption text-secondary">{item.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div ref={stageRef} className="sticky top-0 hidden h-svh items-center bg-page md:flex">
         <div className="container-page flex flex-col gap-8 pt-16 md:flex-row md:items-center md:justify-center md:gap-6 md:pt-0 xl:gap-8">
-          <h2 className="sr-only">{t.title}</h2>
 
           {/* Left: titles, right-aligned towards the visual. */}
           <ol className="flex flex-col gap-2 md:items-end md:gap-3">

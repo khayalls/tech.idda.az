@@ -35,11 +35,15 @@ type Props = {
   insetVar?: string;
   /** Draw the unlit LED grid around the word (and light it under the pointer). Defaults to true. */
   grid?: boolean;
+  /**
+   * Narrow canvases: shrink the pitch (down to this many CSS px) so the word keeps enough dots
+   * across to stay legible. The pitch follows the width as `width / 90`, capped at `pitch`.
+   */
+  minPitch?: number;
   className?: string;
 };
 
-export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = true, className }: Props) {
-  const PITCH = pitch;
+export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = true, minPitch, className }: Props) {
   const TEXT = text;
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -51,6 +55,7 @@ export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = tru
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let W = 0, H = 0, cols = 0, rows = 0, ox = 0, oy = 0;
+    let PITCH = pitch;
     // Per dot: home, offset, velocity, coverage.
     let hx = new Float32Array(0), hy = hx, dx = hx, dy = hx, vx = hx, vy = hx, cov = hx;
     let n = 0;
@@ -72,6 +77,7 @@ export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = tru
       canvas.height = Math.max(1, Math.round(H * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      PITCH = minPitch ? Math.min(pitch, Math.max(minPitch, W / 90)) : pitch;
       cols = Math.floor(W / PITCH);
       rows = Math.floor(H / PITCH);
       ox = (W - (cols - 1) * PITCH) / 2;
@@ -269,7 +275,7 @@ export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = tru
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("pointerdown", onDown);
     };
-  }, [PITCH, TEXT, align, insetVar, grid]);
+  }, [pitch, minPitch, TEXT, align, insetVar, grid]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }

@@ -136,7 +136,7 @@ export function Header({ locale, nav, a11y }: Props) {
               <LanguageSwitcher current={locale} label={a11y.language} className="hidden md:block" />
               <div
                 ref={ctaRef}
-                className={`absolute top-1/2 right-0 -translate-y-1/2 pl-4 transition-[opacity,transform] duration-500 ease-emphasized md:pl-8 ${
+                className={`absolute top-1/2 right-0 -translate-y-1/2 pr-2 pl-4 transition-[opacity,transform] duration-500 ease-emphasized md:pr-0 md:pl-8 ${
                   showCta && !menuOpen ? "scale-100 opacity-100 delay-[280ms]" : "pointer-events-none scale-95 opacity-0"
                 }`}
                 aria-hidden={!showCta || menuOpen}

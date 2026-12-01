@@ -6,7 +6,7 @@ type Variant = "light" | "glass" | "primary" | "outline" | "ink";
 const sizes = {
   md: "px-6 py-4", // 56px tall
   sm: "px-4 py-2", // 40px tall
-  bar: "h-11 px-5 md:h-[55px] md:px-8", // header CTA (Figma 143 × 55 on desktop)
+  bar: "h-10 px-4 text-[15px] md:h-[55px] md:px-8 md:text-label-m", // header CTA (Figma 143 × 55 on desktop)
 } as const;
 
 const base =

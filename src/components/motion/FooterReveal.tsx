@@ -7,7 +7,7 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /**
  * Back-layer footer: the light sheet above slides up off it. While the footer comes into view,
  * its content is held back (counter-translated) so it seems to wait underneath, and comes
- * forward from depth (scales up) as the sheet uncovers it.
+ * forward from depth (scales up) as the sheet uncovers it. Off on phones (see below).
  */
 export function FooterReveal({ children, className }: { children: ReactNode; className?: string }) {
   const outerRef = useRef<HTMLDivElement>(null);
@@ -18,8 +18,15 @@ export function FooterReveal({ children, className }: { children: ReactNode; cla
     const inner = innerRef.current;
     if (!outer || !inner) return;
     let raf = 0;
+    // Phones: no parallax. Mobile browsers resize the viewport while the toolbar collapses and
+    // deliver scroll in bursts, so the counter-translation visibly shook the footer.
+    const phone = window.matchMedia("(max-width: 767px)");
     const update = () => {
       raf = 0;
+      if (phone.matches) {
+        inner.style.transform = "";
+        return;
+      }
       const rect = outer.getBoundingClientRect();
       const vh = window.innerHeight;
       const h = rect.height;
