@@ -26,7 +26,7 @@ export function Footer({ t }: { t: Dictionary["footer"] }) {
               </li>
               <li>
                 <a href={`tel:${tel},3158`} className="transition-colors duration-200 hover:text-accent">
-                  {t.phone}
+                  {t.phone} ({t.phoneExt})
                 </a>
               </li>
             </ul>
