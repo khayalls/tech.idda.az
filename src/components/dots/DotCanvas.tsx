@@ -22,7 +22,67 @@ export type RevealOptions = {
   /** Random per-dot offset (ms) so the wave feels organic. */
   jitter?: number;
   delay?: number;
+  /**
+   * "wave" (default): dots fade and grow in one by one along `from`.
+   * "wipe": the reverse of the globe's exit — a soft halftone edge crosses the viewport and
+   * dots grow from nothing as it passes (size only; `duration` is the whole wipe, `from` is
+   * "top" or "bottom", jitter/sweep are unused).
+   */
+  mode?: "wave" | "wipe";
 };
+
+/** Width of the wipe's soft edge as a share of the viewport height (same as the globe exit). */
+const WIPE_BAND = 0.4;
+/** Wipe edge start / end in viewport heights (a little beyond the screen on both sides). */
+const WIPE_FROM = -0.45;
+const WIPE_TO = 1.1;
+/** Gentle in-out easing: the edge keeps a steady pace while it crosses the art. */
+const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+
+/** Per-dot multipliers an effect writes each frame. */
+export type DotFxOut = { a: number; s: number; tint: number };
+
+/** Read-only view of a drawn layer, for effects that look at the art as a whole (e.g. reflections). */
+export type DotFxLayer = {
+  x: Float32Array;
+  y: Float32Array;
+  d: Float32Array;
+  a: Float32Array;
+  count: number;
+  ox: number;
+  oy: number;
+};
+
+/**
+ * Optional shading pass over the art: brightness, size and a tint per dot.
+ * Kept outside the JSON `sources` key, so pass a stable object.
+ */
+export type DotFx = {
+  /** Keep drawing every frame while visible (time-based effect). */
+  animated?: boolean;
+  /** Colour mixed into a layer's colour by `out.tint` (0–1). */
+  tint?: string;
+  /** Once per frame before any dot (t in seconds). */
+  frame?: (t: number, layers: DotFxLayer[], morph: number) => void;
+  /** Per dot; x/y in design units including the layer offset. `out` starts at a=1, s=1, tint=0. */
+  dot: (layer: number, i: number, x: number, y: number, t: number, out: DotFxOut) => void;
+};
+
+const TINT_STEPS = 12;
+function hexRgb(hex: string): [number, number, number] {
+  let h = hex.replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function tintRamp(from: string, to: string) {
+  const a = hexRgb(from);
+  const b = hexRgb(to);
+  return Array.from({ length: TINT_STEPS + 1 }, (_, k) => {
+    const t = k / TINT_STEPS;
+    return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * t)).join(" ")})`;
+  });
+}
 
 export type DotCanvasControl = {
   /** 0 = source shape, 1 = `morphTo` shape. */
@@ -47,8 +107,14 @@ export type DotCanvasProps = {
    * pushed aside on springs and swell; a click sends a ripple through the art.
    */
   lens?: boolean;
+  /** Lens mode: a click sends a ripple through the art. Defaults to true. */
+  ripple?: boolean;
   /** Radius of pointer influence in design units. */
   pointerRadius?: number;
+  /** Per-dot shading, see `DotFx`. */
+  fx?: DotFx;
+  /** Called with the time (performance.now) the reveal starts, once the dot data is ready. */
+  onRevealStart?: (t: number) => void;
   /** Imperative handle for scroll-driven effects (no React re-render per frame). */
   controlRef?: RefObject<DotCanvasControl | null>;
   className?: string;
@@ -58,6 +124,7 @@ export type DotCanvasProps = {
 
 type Layer = {
   color: string;
+  ramp?: string[];
   count: number;
   space: [number, number];
   // Current geometry (rewritten every frame for morph layers).
@@ -114,8 +181,11 @@ export function DotCanvas({
   reveal = { from: "bottom", sweep: 1400, duration: 700, jitter: 400 },
   interactive = false,
   lens = false,
+  ripple = true,
   pointerRadius = 90,
   controlRef,
+  onRevealStart,
+  fx,
   className,
   label,
 }: DotCanvasProps) {
@@ -133,6 +203,7 @@ export function DotCanvas({
     const srcs = JSON.parse(key) as DotSource[];
     const rv = revealKey === "off" ? null : (JSON.parse(revealKey) as RevealOptions);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fxStill = reduceMotion;
 
     let layers: Layer[] = [];
     let raf = 0;
@@ -147,6 +218,7 @@ export function DotCanvas({
 
     // Layout state (CSS pixels).
     let cssW = 0;
+    let canvasTop = 0;
     let cssH = 0;
     let scale = 1;
     let offX = 0;
@@ -159,6 +231,7 @@ export function DotCanvas({
 
     const layout = () => {
       const rect = canvas.getBoundingClientRect();
+      canvasTop = rect.top;
       cssW = rect.width;
       cssH = rect.height;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -205,21 +278,65 @@ export function DotCanvas({
       for (let k = ripples.length - 1; k >= 0; k--) if (now - ripples[k].t0 > RIPPLE_MS) ripples.splice(k, 1);
       let moving = false;
 
-      for (const l of layers) {
+      // Wipe edge in viewport px; dots below it (from "top") or above it (from "bottom") are not in yet.
+      const wipe = !revealDone && rv?.mode === "wipe";
+      let wipeEdge = 0;
+      let wipeBand = 1;
+      const wipeDown = rv?.from !== "bottom";
+      if (wipe) {
+        const vh = window.innerHeight;
+        const p = Math.min(1, Math.max(0, (elapsed - (rv?.delay ?? 0)) / (rv?.duration ?? 1400)));
+        const e = WIPE_FROM + (WIPE_TO - WIPE_FROM) * easeSine(p);
+        wipeEdge = vh * (wipeDown ? e : 1 - e);
+        wipeBand = 1 / (vh * WIPE_BAND);
+      }
+      const tSec = fxStill ? 0 : now / 1000;
+      if (fx?.frame) fx.frame(tSec, layers, morphP);
+      const out: DotFxOut = { a: 1, s: 1, tint: 0 };
+
+      for (let li = 0; li < layers.length; li++) {
+        const l = layers[li];
         ctx.fillStyle = l.color;
+        let fill = -1;
+        const ramp = l.ramp;
         const { d, a, count, revealDelay, ox, oy, sx, sy, vx, vy } = l;
         const x = l.x, y = l.y;
         for (let i = 0; i < count; i++) {
           let k = 1;
-          if (!revealDone) {
+          let ka = 1;
+          if (wipe) {
+            const vy = canvasTop + offY + (y[i] + oy) * scale;
+            const dd = (wipeDown ? vy - wipeEdge : wipeEdge - vy) * wipeBand + (hash(i * 7 + li * 131) - 0.5) * 0.35;
+            if (dd >= 1) continue;
+            if (dd > 0) {
+              k = 1 - dd * dd * (3 - 2 * dd);
+              if (k < 0.04) continue;
+            }
+          } else if (!revealDone) {
             const p = (elapsed - revealDelay[i]) / dur;
             if (p <= 0) continue;
-            k = p >= 1 ? 1 : easeOut(p);
+            k = ka = p >= 1 ? 1 : easeOut(p);
           }
           let r = d[i] * 0.5 * k;
-          let alpha = a[i] * k;
+          let alpha = a[i] * ka;
           if (alpha < 0.01) continue;
           const hx = x[i] + ox, hy = y[i] + oy;
+          if (fx) {
+            out.a = 1;
+            out.s = 1;
+            out.tint = 0;
+            fx.dot(li, i, hx, hy, tSec, out);
+            alpha *= out.a;
+            r *= out.s;
+            if (alpha < 0.01) continue;
+            if (ramp) {
+              const b = Math.round((out.tint < 0 ? 0 : out.tint > 1 ? 1 : out.tint) * TINT_STEPS);
+              if (b !== fill) {
+                fill = b;
+                ctx.fillStyle = ramp[b];
+              }
+            }
+          }
           let f = 0;
           let tx = 0, ty = 0;
           if (ps > 0.001) {
@@ -267,7 +384,7 @@ export function DotCanvas({
           }
           const pr = r * scale;
           if (pr < 0.15) continue;
-          ctx.globalAlpha = alpha;
+          ctx.globalAlpha = alpha > 1 ? 1 : alpha;
           ctx.beginPath();
           ctx.arc(offX + (hx + sx[i]) * scale, offY + (hy + sy[i]) * scale, pr, 0, Math.PI * 2);
           ctx.fill();
@@ -287,7 +404,7 @@ export function DotCanvas({
       draw(now);
       const pointerSettled =
         Math.abs(pointer.target - pointer.strength) < 0.002 && Math.abs(pointer.tx - pointer.x) < 0.5;
-      const busy = !pointerSettled || springsActive || ripples.length > 0;
+      const busy = !pointerSettled || springsActive || ripples.length > 0 || (!!fx?.animated && !fxStill);
       if (visible && (!revealDone || busy)) raf = requestAnimationFrame(tick);
     };
 
@@ -395,6 +512,7 @@ export function DotCanvas({
           l.revealDelay = revealDelays(l);
           return l;
         });
+        if (fx?.tint) for (const l of layers) l.ramp = tintRamp(l.color, fx.tint);
         for (const [i, [dx, dy]] of Object.entries(pendingOffsets)) {
           const l = layers[Number(i)];
           if (l) {
@@ -404,9 +522,10 @@ export function DotCanvas({
         }
         let last = 0;
         for (const l of layers) for (const v of l.revealDelay) if (v > last) last = v;
-        revealEnd = last + (rv?.duration ?? 700);
+        revealEnd = rv?.mode === "wipe" ? (rv.delay ?? 0) + (rv.duration ?? 1400) : last + (rv?.duration ?? 700);
         layout();
         start = performance.now();
+        onRevealStart?.(start);
         ro.observe(canvas);
         io.observe(canvas);
         if (interactive && !reduceMotion && window.matchMedia("(hover: hover)").matches) {
@@ -414,7 +533,7 @@ export function DotCanvas({
           window.addEventListener("pointermove", onMove, { passive: true });
           document.documentElement.addEventListener("pointerleave", onLeave);
         }
-        if (lens && interactive && !reduceMotion) window.addEventListener("pointerdown", onDown, { passive: true });
+        if (lens && ripple && interactive && !reduceMotion) window.addEventListener("pointerdown", onDown, { passive: true });
         if (revealDone) draw(start);
         else kick();
       })
@@ -432,7 +551,7 @@ export function DotCanvas({
     };
     // Primitive keys stand in for the array/object props.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, vbKey, fit, align[0], align[1], revealKey, interactive, lens, pointerRadius, controlRef]);
+  }, [key, vbKey, fit, align[0], align[1], revealKey, interactive, lens, ripple, pointerRadius, controlRef, fx]);
 
   return (
     <canvas

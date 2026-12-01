@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
+import { preload } from "react-dom";
 import { DotCanvas, type DotCanvasControl } from "@/components/dots/DotCanvas";
+import { startHeroIntro } from "./intro-clock";
+import { createHeroLightFx } from "./hero-light";
 
 // Regions of the 1440×900 hero design space.
 // Headroom above the towers so the art can drift up without clipping; the ground continues below
@@ -15,6 +18,12 @@ const SOURCES = [
   { src: "/dots/flame-towers.json", morphTo: "/dots/maiden-tower.json", color: "#ffffff" },
 ];
 
+/**
+ * Intro: the reverse of the globe's exit — a soft halftone edge travels down the screen and the
+ * dots grow in behind it. Shared with the starfield so sky and art arrive together.
+ */
+export const HERO_INTRO = { mode: "wipe", from: "top", duration: 1600, delay: 0 } as const;
+
 type Props = {
   className?: string;
   controlRef?: RefObject<DotCanvasControl | null>;
@@ -23,6 +32,10 @@ type Props = {
 /** Flame Towers ↔ Maiden Tower as halftone dots on a dotted hill. */
 export function HeroArt({ className = "", controlRef }: Props) {
   const [wide, setWide] = useState<boolean | null>(null);
+  const fx = useMemo(() => createHeroLightFx(), []);
+  // Start downloading the dot data with the HTML (a <link rel=preload> in the head) instead of
+  // after hydration; DotCanvas' fetch() then reuses the response.
+  for (const s of SOURCES) for (const f of [s.src, s.morphTo]) if (f) preload(f, { as: "fetch", crossOrigin: "anonymous" });
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1280px)");
@@ -44,9 +57,12 @@ export function HeroArt({ className = "", controlRef }: Props) {
           align={[1, 1]}
           interactive
           lens
+          ripple={false}
           pointerRadius={110}
           controlRef={controlRef}
-          reveal={{ from: "bottom", sweep: 1600, duration: 900, jitter: 500, delay: 200 }}
+          fx={fx}
+          reveal={HERO_INTRO}
+          onRevealStart={startHeroIntro}
           className="block size-full"
         />
       )}

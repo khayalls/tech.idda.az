@@ -5,7 +5,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import type { DotCanvasControl } from "@/components/dots/DotCanvas";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { watchLines, type SplitLines } from "@/lib/split-lines";
-import { HeroArt } from "./HeroArt";
+import { HERO_INTRO, HeroArt } from "./HeroArt";
+import { HeroStars } from "./HeroStars";
 
 // Film grain over the gradient (Figma: texture layer at 20%).
 const GRAIN =
@@ -200,6 +201,12 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
               style={{ backgroundImage: GRAIN }}
             />
           </div>
+
+          {/* Night sky over the whole hero, behind text and art; it thins out above the ground. */}
+          <HeroStars
+            wipe={HERO_INTRO}
+            className="pointer-events-none absolute inset-0 -z-[5] size-full [mask-image:linear-gradient(to_bottom,#000_70%,transparent_92%)]"
+          />
 
           {/* Everything on the blue: scales and blurs as the next section covers the hero. */}
           <div
