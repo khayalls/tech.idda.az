@@ -144,6 +144,7 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
                   names={t.items.map((item) => item.art)}
                   tone="dark"
                   controlRef={visualRef}
+                  grid={false}
                   className="block aspect-square w-full max-w-[min(440px,56svh)]"
                 />
               </div>
