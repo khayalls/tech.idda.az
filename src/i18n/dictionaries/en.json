@@ -166,37 +166,7 @@
       "minutes": "minutes",
       "seconds": "seconds"
     },
-    "applicantType": {
-      "label": "Applicant type",
-      "options": {
-        "legalEntity": "Legal entity (company)",
-        "individualEntrepreneur": "Individual entrepreneur",
-        "freelancer": "Freelancer",
-        "digitalNomad": "Digital nomad"
-      }
-    },
-    "fields": {
-      "fullName": "Full name",
-      "companyName": "Company name",
-      "email": "Email",
-      "phone": "Phone number",
-      "country": "Country"
-    },
-    "optional": "optional",
-    "countrySearch": "Search countries",
-    "noResults": "No matches",
-    "errors": {
-      "required": "This field is required.",
-      "email": "Enter a valid email address.",
-      "phone": "Enter a valid phone number.",
-      "generic": "Something went wrong. Please try again in a moment."
-    },
-    "submit": "Apply now",
-    "submitting": "Sending…",
-    "success": {
-      "heading": "Application received",
-      "description": "We'll be in touch within 3 working days."
-    }
+    "start": "Apply now"
   },
   "footer": {
     "email": "texnopark@idda.az",
@@ -204,5 +174,270 @@
     "phoneExt": "extension - 3158",
     "copyright": "© 2026 Innovation and Digital Development Agency",
     "ministry": "Ministry of Digital Development and Transport of the Republic of Azerbaijan"
+  },
+  "flow": {
+    "dialogLabel": "Find your residency path",
+    "intro": "Answer a few questions and we'll show your path, how long it takes and every step.",
+    "question": "Question {n}",
+    "optionsEyebrow": "Result",
+    "back": "Back",
+    "close": "Close",
+    "restart": "Start over",
+    "questions": {
+      "voen": {
+        "title": "Do you have a tax ID (VÖEN) in Azerbaijan?",
+        "options": {
+          "yes": "Yes, I do",
+          "no": "Not yet"
+        }
+      },
+      "status": {
+        "title": "How are you applying?",
+        "options": {
+          "company": "As a company (legal entity)",
+          "individual": "As an individual"
+        }
+      },
+      "companyType": {
+        "title": "What kind of company is it?",
+        "options": {
+          "local": "Local company",
+          "foreign": "Subsidiary or branch of a foreign company"
+        }
+      },
+      "asanImza": {
+        "title": "Does the director have an Asan İmza e-signature?",
+        "options": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "itStaff": {
+        "title": "Does the company employ at least 2 IT specialists?",
+        "options": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "founder": {
+        "title": "Who will found the company?",
+        "options": {
+          "local": "An Azerbaijani citizen or local company",
+          "foreignCompany": "A foreign company",
+          "foreignPerson": "A foreign individual"
+        }
+      },
+      "citizen": {
+        "title": "Are you a citizen of Azerbaijan?",
+        "options": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "permit": {
+        "title": "Do you have a residence permit in Azerbaijan?",
+        "hint": "A temporary or permanent permit based on work, family or study.",
+        "options": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "hire": {
+        "title": "Do you plan to hire employees?",
+        "options": {
+          "yes": "Yes, I'll hire",
+          "no": "No, I'll work alone"
+        }
+      },
+      "options": {
+        "title": "A few paths fit you",
+        "hint": "Pick one to see its steps and timing.",
+        "options": {
+          "nomad": "Digital nomad",
+          "freelancer": "Freelancer",
+          "foreign": "Foreign company or founder"
+        }
+      }
+    },
+    "optionTags": {
+      "freelancer": "No residence permit",
+      "foreign": "Open a company and become a resident",
+      "nomad": "Visa time not included"
+    },
+    "result": {
+      "eyebrow": "Your path",
+      "paths": {
+        "A": "Existing company",
+        "B": "Company hiring IT specialists",
+        "C": "New local company",
+        "D": "Foreign company or founder",
+        "DX": "Foreign company",
+        "E": "Sole trader",
+        "F": "Freelancer",
+        "G": "Digital nomad"
+      },
+      "stepsCount": "{n} steps",
+      "stepsNote": "Residency included",
+      "fee": "70 AZN",
+      "feeNote": "State fee",
+      "stepsHeading": "Steps",
+      "director": "Director",
+      "directors": {
+        "local": "Azerbaijani citizen",
+        "foreign": "Foreign national"
+      },
+      "optional": "Optional",
+      "detailLabels": {
+        "agency": "Handled by",
+        "documents": "Documents",
+        "note": "Note"
+      }
+    },
+    "durations": {
+      "d7": "7 working days",
+      "d8": "8 working days",
+      "d9_10": "9–10 working days",
+      "d23_28": "23–28 working days",
+      "d24_30": "24–30 working days",
+      "d23_31": "23–31 working days",
+      "d24_33": "24–33 working days",
+      "d8_23_28": "8 / 23–28 working days",
+      "d9_10_24_30": "9–10 / 24–30 working days"
+    },
+    "durationNotes": {
+      "total": "Total time",
+      "hiringExcluded": "Hiring not included",
+      "byDirector": "Depends on the director",
+      "withAsanImza7": "7 days with Asan İmza",
+      "visaExcluded": "Visa time not included"
+    },
+    "notes": {
+      "foreignersPermit": "For foreign nationals: Technopark residency doesn't grant a residence permit. This path is for those who already have one.",
+      "nomadRequirements": "Requirements: remote work in digital tech, AI, cybersecurity or innovation; average monthly income from abroad of at least 5,200 AZN over the last 6 months."
+    },
+    "steps": {
+      "asanImza": {
+        "title": "Electronic signature (Asan İmza)",
+        "meta": "1 working day · free"
+      },
+      "llcOnline": {
+        "title": "Online LLC registration",
+        "meta": "1–2 working days · 15 AZN",
+        "details": {
+          "agency": "State Tax Service (e-taxes.gov.az)",
+          "documents": "Founding decision, charter, director's ID, legal address",
+          "note": "You receive a tax ID (VÖEN) and a state register extract."
+        }
+      },
+      "companyReg": {
+        "title": "Company registration",
+        "meta": "1–2 working days · LLC 15 AZN, branch 300 AZN"
+      },
+      "bank": {
+        "title": "Opening a bank account",
+        "meta": ""
+      },
+      "itStaff": {
+        "title": "Hiring at least 2 IT specialists",
+        "meta": "Not included in the total time"
+      },
+      "residency": {
+        "title": "Technopark residency",
+        "meta": "7 working days · 70 AZN",
+        "substeps": [
+          "Online application with an e-signature",
+          "Expert council review · 7 working days",
+          "State fee · 70 AZN",
+          "Receiving the certificate"
+        ]
+      },
+      "soleTrader": {
+        "title": "Tax registration as a sole trader (VÖEN)",
+        "meta": "1–2 working days"
+      },
+      "taxReg": {
+        "title": "Tax registration (VÖEN)",
+        "meta": "1–2 working days"
+      },
+      "nomadTaxReg": {
+        "title": "Tax registration (VÖEN) on the nomad visa",
+        "meta": "1–2 working days"
+      },
+      "localDirectorSign": {
+        "title": "Director's e-signature",
+        "meta": "1 working day · free"
+      },
+      "foreignDirectorOptional": {
+        "title": "Appointing a foreign director",
+        "meta": "15–20 working days · 120–160 AZN",
+        "details": {
+          "note": "1-year permit: 120 AZN (20 working days) or 160 AZN (15 working days)."
+        }
+      },
+      "capital": {
+        "title": "Paying in the charter capital",
+        "meta": "At least 50,000 AZN"
+      },
+      "foreignDirectorPermit": {
+        "title": "Director's temporary residence permit",
+        "meta": "15–20 working days · 120–160 AZN",
+        "details": {
+          "note": "1-year permit: 120 AZN (20 working days) or 160 AZN (15 working days)."
+        }
+      },
+      "foreignDirectorSign": {
+        "title": "Director's e-signature",
+        "meta": "1 working day · free"
+      },
+      "arrival": {
+        "title": "Arriving in Azerbaijan",
+        "meta": "0–3 working days",
+        "details": {
+          "note": "Visa-free countries: free. E-visa: 20 USD (3 working days) or 50 USD (3 hours)."
+        }
+      },
+      "placeReg": {
+        "title": "Registering your place of stay",
+        "meta": "Within 15 days of arrival"
+      },
+      "nomadVisa": {
+        "title": "Digital nomad visa",
+        "meta": "Business trip visa"
+      },
+      "tempPermit": {
+        "title": "Temporary residence permit",
+        "meta": "15–20 working days",
+        "details": {
+          "note": "Up to 3 years: 360 AZN (20 working days) or 480 AZN (15 working days). 1 year: 120 or 160 AZN."
+        }
+      }
+    },
+    "finish": {
+      "eyebrow": "Last step",
+      "has": {
+        "title": "Start your application",
+        "text": "With a VÖEN you can apply online on mygov biznes.",
+        "cta": "Apply on mygov biznes",
+        "or": "or have a consultant call you"
+      },
+      "none": {
+        "title": "Let a consultant help you",
+        "text": "Leave your number and we'll call to go through the steps together.",
+        "cta": "Request a call"
+      },
+      "fullName": "Full name",
+      "phone": "Mobile number",
+      "send": "Send",
+      "sending": "Sending…",
+      "errors": {
+        "name": "Enter your full name",
+        "phone": "Enter the full number, e.g. +994 50 123 45 67",
+        "generic": "Something went wrong. Please try again in a moment."
+      },
+      "success": {
+        "title": "We've got your number",
+        "text": "A consultant will call you shortly."
+      }
+    }
   }
 }

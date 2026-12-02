@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { ButtonLink } from "@/components/ui/Button";
+import { ApplyButton } from "@/components/apply/ApplyButton";
 import { ProgressiveBlur } from "@/components/ui/ProgressiveBlur";
 import { localePath, localeLabels, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -141,14 +141,13 @@ export function Header({ locale, nav, a11y }: Props) {
                 }`}
                 aria-hidden={!showCta || menuOpen}
               >
-                <ButtonLink
-                  href="#apply"
+                <ApplyButton
                   size="bar"
                   variant={onDark ? "light" : "ink"}
                   tabIndex={showCta && !menuOpen ? undefined : -1}
                 >
                   {nav.apply}
-                </ButtonLink>
+                </ApplyButton>
               </div>
             </div>
             <button

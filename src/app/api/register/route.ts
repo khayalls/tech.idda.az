@@ -1,12 +1,14 @@
-import { countryNameEn, EMPTY_VALUES, validate, type ApplyField, type ApplyValues } from "@/lib/apply";
+import { validateContact } from "@/lib/apply";
+import { applicantTypeFor, cleanAnswers, isResultId } from "@/lib/residency";
 
 /**
- * POST /api/register — the application form.
+ * POST /api/register — call-back request from the residency path finder.
  *
- * Validates the payload with the same rules as the form, then forwards it (country as its English
- * name, like the current tech.idda.az form) to APPLY_FORWARD_URL. Without a forward URL the
- * submission is accepted in development only, so the form can be exercised locally; production
- * answers 503 until a destination is configured.
+ * Body: { path, answers, fullName?, phone, locale }. `path` is the result the questionnaire led to
+ * (e.g. "none.C"); `answers` are the question/choice pairs that led there. A name is required on
+ * paths without a VÖEN (has.* paths only leave a phone number). The payload is forwarded to
+ * APPLY_FORWARD_URL with `applicantType` derived from the path, as the old form sent it. Without a
+ * forward URL the request is accepted in development only; production answers 503.
  */
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -16,17 +18,23 @@ export async function POST(request: Request) {
     return Response.json({ success: false, error: "invalid_json" }, { status: 400 });
   }
 
-  const values = { ...EMPTY_VALUES };
-  for (const key of Object.keys(EMPTY_VALUES) as ApplyField[]) {
-    const v = body[key];
-    values[key] = typeof v === "string" ? v.trim().slice(0, 200) : "";
-  }
-  const errors = validate(values);
+  const str = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 200) : "");
+  if (!isResultId(body.path)) return Response.json({ success: false, error: "invalid_path" }, { status: 422 });
+  const path = body.path;
+  const needsName = path.startsWith("none.");
+  const fullName = str(body.fullName);
+  const phone = str(body.phone);
+
+  const errors = validateContact({ fullName, phone }, needsName);
   if (Object.keys(errors).length) return Response.json({ success: false, errors }, { status: 422 });
 
-  const payload: ApplyValues & { locale: string } = {
-    ...values,
-    country: countryNameEn(values.country),
+  const payload = {
+    path,
+    applicantType: applicantTypeFor(path),
+    hasVoen: !needsName,
+    answers: cleanAnswers(body.answers),
+    fullName,
+    phone,
     locale: body.locale === "az" ? "az" : "en",
   };
 
