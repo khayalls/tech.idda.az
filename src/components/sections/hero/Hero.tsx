@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ButtonLink } from "@/components/ui/Button";
+import { ApplyButton } from "@/components/apply/ApplyButton";
 import type { DotCanvasControl } from "@/components/dots/DotCanvas";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { watchLines, type SplitLines } from "@/lib/split-lines";
@@ -243,9 +243,9 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
                   {/* Outer: scroll-driven fade. Inner: intro animation (its fill would override inline opacity). */}
                   <div ref={ctaRef} data-hero-cta className="mt-10">
                     <div className="flex animate-reveal flex-wrap gap-3 [animation-delay:450ms]">
-                      <ButtonLink href="#apply" variant="light">
+                      <ApplyButton variant="light">
                         {t.apply}
-                      </ButtonLink>
+                      </ApplyButton>
                     </div>
                   </div>
                 </div>

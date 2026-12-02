@@ -10,7 +10,7 @@ const sizes = {
 } as const;
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full text-label-m whitespace-nowrap " +
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full text-label-m whitespace-nowrap " +
   "transition-[background-color,color,transform,box-shadow] duration-200 ease-out " +
   "active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4";
 
@@ -22,12 +22,14 @@ const variants: Record<Variant, string> = {
   ink: "bg-neutral-950 text-white hover:bg-neutral-800",
 };
 
-type ButtonLinkProps = Omit<ComponentProps<typeof Link>, "className"> & {
-  variant?: Variant;
-  size?: keyof typeof sizes;
-  className?: string;
-};
+export type ButtonStyle = { variant?: Variant; size?: keyof typeof sizes; className?: string };
 
-export function ButtonLink({ variant = "light", size = "md", className = "", ...props }: ButtonLinkProps) {
-  return <Link className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...props} />;
+/** Pill button classes, shared by links and buttons. */
+export const buttonClasses = ({ variant = "light", size = "md", className = "" }: ButtonStyle) =>
+  `${base} ${sizes[size]} ${variants[variant]} ${className}`;
+
+type ButtonLinkProps = Omit<ComponentProps<typeof Link>, "className"> & ButtonStyle;
+
+export function ButtonLink({ variant, size, className, ...props }: ButtonLinkProps) {
+  return <Link className={buttonClasses({ variant, size, className })} {...props} />;
 }

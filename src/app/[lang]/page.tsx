@@ -8,6 +8,7 @@ import { MoreTax } from "@/components/sections/more/MoreTax";
 import { Audience } from "@/components/sections/audience/Audience";
 import { Faq } from "@/components/sections/faq/Faq";
 import { Apply } from "@/components/sections/apply/Apply";
+import { ApplyFlow } from "@/components/apply/ApplyFlow";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 
 export default async function Home() {
@@ -27,12 +28,15 @@ export default async function Home() {
         {/* Light sheet that slides over "Who can apply": FAQ and the application form. */}
         <div data-header="light" className="relative z-10 -mt-[100svh] min-h-svh rounded-lg bg-surface">
           <Faq t={t.faq} />
-          <Apply t={t.apply} locale={locale} />
+          <Apply t={t.apply} />
         </div>
       </main>
       <div data-warp data-header="light">
         <Footer t={t.footer} />
       </div>
+      {/* Full-screen path finder, opened by every "Apply" button. Outside the warped layers so
+          its fixed positioning isn't affected by their transforms. */}
+      <ApplyFlow t={t.flow} locale={locale} />
     </>
   );
 }

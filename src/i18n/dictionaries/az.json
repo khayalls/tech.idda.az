@@ -166,37 +166,7 @@
       "minutes": "dəqiqə",
       "seconds": "saniyə"
     },
-    "applicantType": {
-      "label": "Müraciətçinin növü",
-      "options": {
-        "legalEntity": "Hüquqi şəxs (şirkət)",
-        "individualEntrepreneur": "Fərdi sahibkar",
-        "freelancer": "Frilanser",
-        "digitalNomad": "Rəqəmsal səyyah"
-      }
-    },
-    "fields": {
-      "fullName": "Ad və soyad",
-      "companyName": "Şirkətin adı",
-      "email": "E-poçt ünvanı",
-      "phone": "Telefon nömrəsi",
-      "country": "Ölkə"
-    },
-    "optional": "istəyə bağlı",
-    "countrySearch": "Ölkə axtar",
-    "noResults": "Nəticə tapılmadı",
-    "errors": {
-      "required": "Bu sahənin doldurulması vacibdir.",
-      "email": "Düzgün e-poçt ünvanı daxil edin.",
-      "phone": "Düzgün telefon nömrəsi daxil edin.",
-      "generic": "Xəta baş verdi. Zəhmət olmasa, bir az sonra yenidən cəhd edin."
-    },
-    "submit": "Müraciət et",
-    "submitting": "Göndərilir…",
-    "success": {
-      "heading": "Müraciətiniz qəbul olundu",
-      "description": "3 iş günü ərzində sizinlə əlaqə saxlayacağıq."
-    }
+    "start": "Müraciət et"
   },
   "footer": {
     "email": "texnopark@idda.az",
@@ -204,5 +174,269 @@
     "phoneExt": "daxili nömrə - 3158",
     "copyright": "© 2026 İnnovasiya və Rəqəmsal İnkişaf Agentliyi",
     "ministry": "Azərbaycan Respublikasının Rəqəmsal İnkişaf və Nəqliyyat Nazirliyi"
+  },
+  "flow": {
+    "dialogLabel": "Rezidentlik yolunuzu tapın",
+    "intro": "Bir neçə suala cavab verin — sizə uyğun yolu, müddəti və addımları göstərək.",
+    "question": "Sual {n}",
+    "optionsEyebrow": "Nəticə",
+    "back": "Geri",
+    "close": "Bağla",
+    "questions": {
+      "voen": {
+        "title": "Azərbaycanda VÖEN-iniz varmı?",
+        "options": {
+          "yes": "Bəli, var",
+          "no": "Xeyr, hələ yoxdur"
+        }
+      },
+      "status": {
+        "title": "Hansı statusla müraciət edirsiniz?",
+        "options": {
+          "company": "Şirkət kimi (hüquqi şəxs)",
+          "individual": "Fərdi qaydada (fiziki şəxs)"
+        }
+      },
+      "companyType": {
+        "title": "Şirkətin növü hansıdır?",
+        "options": {
+          "local": "Yerli şirkət",
+          "foreign": "Xarici şirkətin törəmə şirkəti və ya filialı"
+        }
+      },
+      "asanImza": {
+        "title": "Direktorun Asan İmzası varmı?",
+        "options": {
+          "yes": "Bəli",
+          "no": "Xeyr"
+        }
+      },
+      "itStaff": {
+        "title": "Şirkətdə ən azı 2 İT mütəxəssisi çalışırmı?",
+        "options": {
+          "yes": "Bəli",
+          "no": "Xeyr"
+        }
+      },
+      "founder": {
+        "title": "Şirkəti kim təsis edəcək?",
+        "options": {
+          "local": "Azərbaycan vətəndaşı və ya yerli şirkət",
+          "foreignCompany": "Xarici şirkət",
+          "foreignPerson": "Əcnəbi fiziki şəxs"
+        }
+      },
+      "citizen": {
+        "title": "Azərbaycan vətəndaşısınızmı?",
+        "options": {
+          "yes": "Bəli",
+          "no": "Xeyr"
+        }
+      },
+      "permit": {
+        "title": "Azərbaycanda yaşamaq icazəniz varmı?",
+        "hint": "İş, ailə və ya təhsil əsasında verilmiş müvəqqəti və ya daimi icazə.",
+        "options": {
+          "yes": "Bəli",
+          "no": "Xeyr"
+        }
+      },
+      "hire": {
+        "title": "İşçi götürməyi planlaşdırırsınızmı?",
+        "options": {
+          "yes": "Bəli, işçi götürəcəyəm",
+          "no": "Xeyr, tək çalışacağam"
+        }
+      },
+      "options": {
+        "title": "Sizə bir neçə yol uyğundur",
+        "hint": "Birini seçin — addımları və müddəti göstərək.",
+        "options": {
+          "nomad": "Rəqəmsal səyyah",
+          "freelancer": "Frilanser",
+          "foreign": "Xarici şirkət və ya əcnəbi təsisçi"
+        }
+      }
+    },
+    "optionTags": {
+      "freelancer": "Yaşamaq icazəsi vermir",
+      "foreign": "Şirkət açıb rezident olursunuz",
+      "nomad": "Viza müddəti daxil deyil"
+    },
+    "result": {
+      "eyebrow": "Sizə uyğun yol",
+      "paths": {
+        "A": "Mövcud şirkət",
+        "B": "İT mütəxəssisi axtaran şirkət",
+        "C": "Yeni yerli şirkət",
+        "D": "Xarici şirkət və ya əcnəbi təsisçi",
+        "DX": "Xarici şirkət",
+        "E": "Fərdi sahibkar",
+        "F": "Frilanser",
+        "G": "Rəqəmsal səyyah"
+      },
+      "stepsCount": "{n} addım",
+      "stepsNote": "Rezidentlik daxil",
+      "fee": "70 AZN",
+      "feeNote": "Dövlət rüsumu",
+      "stepsHeading": "Addımlar",
+      "director": "Direktor",
+      "directors": {
+        "local": "Azərbaycan vətəndaşı",
+        "foreign": "Əcnəbi"
+      },
+      "optional": "İstəyə görə",
+      "detailLabels": {
+        "agency": "İcra edən qurum",
+        "documents": "Sənədlər",
+        "note": "Qeyd"
+      }
+    },
+    "durations": {
+      "d7": "7 iş günü",
+      "d8": "8 iş günü",
+      "d9_10": "9–10 iş günü",
+      "d23_28": "23–28 iş günü",
+      "d24_30": "24–30 iş günü",
+      "d23_31": "23–31 iş günü",
+      "d24_33": "24–33 iş günü",
+      "d8_23_28": "8 / 23–28 iş günü",
+      "d9_10_24_30": "9–10 / 24–30 iş günü"
+    },
+    "durationNotes": {
+      "total": "Ümumi müddət",
+      "hiringExcluded": "İşə qəbul daxil deyil",
+      "byDirector": "Direktordan asılıdır",
+      "withAsanImza7": "Asan İmza varsa, 7 gün",
+      "visaExcluded": "Viza müddəti daxil deyil"
+    },
+    "notes": {
+      "foreignersPermit": "Əcnəbilər üçün: texnopark rezidentliyi yaşamaq icazəsi vermir. Bu yol artıq icazəsi olanlar üçündür.",
+      "nomadRequirements": "Tələblər: rəqəmsal texnologiyalar, süni intellekt, kibertəhlükəsizlik və ya innovasiya sahəsində distant iş; son 6 ayda xaricdən orta aylıq gəlir ən azı 5 200 AZN."
+    },
+    "steps": {
+      "asanImza": {
+        "title": "Elektron imza (Asan İmza)",
+        "meta": "1 iş günü · ödənişsiz"
+      },
+      "llcOnline": {
+        "title": "MMC-nin onlayn qeydiyyatı",
+        "meta": "1–2 iş günü · 15 AZN",
+        "details": {
+          "agency": "Dövlət Vergi Xidməti (e-taxes.gov.az)",
+          "documents": "Təsis qərarı, nizamnamə, direktorun şəxsiyyət vəsiqəsi, hüquqi ünvan",
+          "note": "Nəticə: VÖEN və dövlət reyestrindən çıxarış."
+        }
+      },
+      "companyReg": {
+        "title": "Şirkətin qeydiyyatı",
+        "meta": "1–2 iş günü · MMC 15 AZN, filial 300 AZN"
+      },
+      "bank": {
+        "title": "Bank hesabının açılması",
+        "meta": ""
+      },
+      "itStaff": {
+        "title": "Ən azı 2 İT mütəxəssisinin işə götürülməsi",
+        "meta": "Ümumi müddətə daxil deyil"
+      },
+      "residency": {
+        "title": "Texnopark rezidentliyi",
+        "meta": "7 iş günü · 70 AZN",
+        "substeps": [
+          "Onlayn müraciət, elektron imza ilə",
+          "Ekspert şurasının baxışı · 7 iş günü",
+          "Dövlət rüsumunun ödənilməsi · 70 AZN",
+          "Şəhadətnamənin alınması"
+        ]
+      },
+      "soleTrader": {
+        "title": "Fərdi sahibkar kimi vergi uçotu (VÖEN)",
+        "meta": "1–2 iş günü"
+      },
+      "taxReg": {
+        "title": "Vergi uçotu (VÖEN)",
+        "meta": "1–2 iş günü"
+      },
+      "nomadTaxReg": {
+        "title": "Rəqəmsal səyyah vizası ilə vergi uçotu (VÖEN)",
+        "meta": "1–2 iş günü"
+      },
+      "localDirectorSign": {
+        "title": "Direktorun elektron imzası",
+        "meta": "1 iş günü · ödənişsiz"
+      },
+      "foreignDirectorOptional": {
+        "title": "Əcnəbi direktorun təyini",
+        "meta": "15–20 iş günü · 120–160 AZN",
+        "details": {
+          "note": "1 illik icazə: 120 AZN (20 iş günü) və ya 160 AZN (15 iş günü)."
+        }
+      },
+      "capital": {
+        "title": "Nizamnamə kapitalının ödənilməsi",
+        "meta": "Ən azı 50 000 AZN"
+      },
+      "foreignDirectorPermit": {
+        "title": "Direktorun müvəqqəti yaşamaq icazəsi",
+        "meta": "15–20 iş günü · 120–160 AZN",
+        "details": {
+          "note": "1 illik icazə: 120 AZN (20 iş günü) və ya 160 AZN (15 iş günü)."
+        }
+      },
+      "foreignDirectorSign": {
+        "title": "Direktorun elektron imzası",
+        "meta": "1 iş günü · ödənişsiz"
+      },
+      "arrival": {
+        "title": "Azərbaycana gəliş",
+        "meta": "0–3 iş günü",
+        "details": {
+          "note": "Vizasız ölkələrdən: ödənişsiz. Elektron viza: 20 USD (3 iş günü) və ya 50 USD (3 saat)."
+        }
+      },
+      "placeReg": {
+        "title": "Olduğu yer üzrə qeydiyyat",
+        "meta": "Gəlişdən sonra 15 gün ərzində"
+      },
+      "nomadVisa": {
+        "title": "Rəqəmsal səyyah vizası",
+        "meta": "İşgüzar səfər vizası"
+      },
+      "tempPermit": {
+        "title": "Müvəqqəti yaşamaq icazəsi",
+        "meta": "15–20 iş günü",
+        "details": {
+          "note": "3 ilədək: 360 AZN (20 iş günü) və ya 480 AZN (15 iş günü). 1 il: 120 və ya 160 AZN."
+        }
+      }
+    },
+    "finish": {
+      "eyebrow": "Son addım",
+      "has": {
+        "title": "Müraciətə başlayın",
+        "text": "VÖEN-iniz olduğu üçün müraciəti mygov biznes-də onlayn göndərə bilərsiniz.",
+        "cta": "mygov biznes ilə müraciət et",
+        "or": "və ya məsləhətçi sizə zəng etsin"
+      },
+      "none": {
+        "title": "Məsləhətçi sizə kömək etsin",
+        "text": "Nömrənizi yazın — zəng edib addımları birlikdə keçək.",
+        "cta": "Zəng sifariş et"
+      },
+      "fullName": "Ad və soyad",
+      "phone": "Mobil nömrə",
+      "send": "Göndər",
+      "sending": "Göndərilir…",
+      "errors": {
+        "name": "Ad və soyadınızı yazın",
+        "phone": "Nömrəni tam yazın, məsələn: +994 50 123 45 67",
+        "generic": "Xəta baş verdi. Bir az sonra yenidən cəhd edin."
+      },
+      "success": {
+        "title": "Nömrəniz qəbul edildi",
+        "text": "Məsləhətçi tezliklə sizə zəng edəcək."
+      }
+    }
   }
 }
