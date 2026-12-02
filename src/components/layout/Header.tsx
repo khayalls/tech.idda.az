@@ -45,14 +45,24 @@ export function Header({ locale, nav, a11y }: Props) {
 
   useEffect(() => {
     let ticking = false;
-    const update = () => {
-      ticking = false;
-      const y = window.scrollY;
-      // Theme follows whichever section is visually on top under the header (sections can overlap).
+    let probedAt = -1e9;
+    let trailing = 0;
+    // Theme follows whichever section is visually on top under the header (sections can overlap).
+    // A hit test per scroll frame is costly on phones: probe every ~24px of travel, plus once
+    // after scrolling stops so the final state is always right.
+    const probe = () => {
+      probedAt = window.scrollY;
       const under = document
         .elementsFromPoint(window.innerWidth / 2, 40)
         .find((el) => !el.closest("header") && el.closest("[data-header]"));
       setOnDark(under?.closest<HTMLElement>("[data-header]")?.dataset.header === "dark");
+    };
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      if (Math.abs(y - probedAt) >= 24) probe();
+      window.clearTimeout(trailing);
+      trailing = window.setTimeout(probe, 120);
       setScrolled(y > 8);
       // Pages without a hero: show the CTA as soon as the page scrolls.
       if (!document.querySelector("[data-hero-cta]")) setShowCta(y > 8);
@@ -70,6 +80,7 @@ export function Header({ locale, nav, a11y }: Props) {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      window.clearTimeout(trailing);
       window.removeEventListener("hero-cta", onHeroCta);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);

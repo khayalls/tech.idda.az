@@ -132,8 +132,16 @@ export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = tru
       }
     };
 
+    let lastDraw = 0;
     const tick = (now: number) => {
       raf = 0;
+      // Nothing but the slow idle glint is moving: ~30 fps is plenty (springs and pointer run full rate).
+      const idle = pointer.on < 0.01 && pointer.target === 0 && ripples.length === 0;
+      if (idle && now - lastDraw < 32) {
+        if (visible && !reduce) raf = requestAnimationFrame(tick);
+        return;
+      }
+      lastDraw = now;
       const t = (now - t0) / 1000;
       pointer.on += (pointer.target - pointer.on) * 0.12;
       for (let k = ripples.length - 1; k >= 0; k--) if (now - ripples[k].t0 > 1800) ripples.splice(k, 1);

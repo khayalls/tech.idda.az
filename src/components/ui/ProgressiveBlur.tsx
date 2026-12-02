@@ -6,10 +6,18 @@
 const LAYERS = 6;
 const BASE = 0.5; // px; layers go 0.5 · 1 · 2 · 4 · 8 · 16
 
+/** Phones: one masked layer. Six stacked backdrop blurs re-filtered on every scroll frame
+ *  (over animated canvases) were too heavy for mobile GPUs. */
+const PHONE_MASK = "linear-gradient(to bottom, #000 45%, transparent)";
+
 export function ProgressiveBlur({ className = "" }: { className?: string }) {
   const step = 100 / (LAYERS + 1);
   return (
     <div aria-hidden="true" className={`pointer-events-none ${className}`} style={{ transform: "translateZ(0)" }}>
+      <div
+        className="absolute inset-0 md:hidden"
+        style={{ backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", maskImage: PHONE_MASK, WebkitMaskImage: PHONE_MASK }}
+      />
       {Array.from({ length: LAYERS }, (_, i) => {
         // Bands run bottom → top; the top band is fully covered by the strongest blur.
         const a = i * step;
@@ -21,7 +29,7 @@ export function ProgressiveBlur({ className = "" }: { className?: string }) {
         return (
           <div
             key={i}
-            className="absolute inset-0"
+            className="absolute inset-0 max-md:hidden"
             style={{ backdropFilter: blur, WebkitBackdropFilter: blur, maskImage: mask, WebkitMaskImage: mask }}
           />
         );

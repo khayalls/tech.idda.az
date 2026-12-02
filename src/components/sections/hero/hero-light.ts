@@ -34,12 +34,17 @@ const hash = (i: number) => {
  */
 const groundEdge = (x: number) => 873 - 66 * ss(350, 1000, x);
 
+/** About 3% of the tower dots are windows that switch on and off; nothing else depends on time. */
+const isWindow = (i: number) => hash(i * 5 + 2) < 0.03;
+
 export function createHeroLightFx(): DotFx {
   // Scroll drift of the hill, so the curved edge follows the art.
   let drift = 0;
   return {
     animated: true,
     tint: CYAN_400,
+    // Only the windows change over time: the rest is cached and redrawn only when the art moves.
+    live: (layer, i) => layer === TOWERS && isWindow(i),
     frame: (_t, layers) => {
       drift = layers[HILL]?.oy ?? 0;
     },
@@ -51,7 +56,7 @@ export function createHeroLightFx(): DotFx {
         out.s = 0.85 + 0.3 * lit;
         out.tint = (1 - lit) * 0.85;
         // A few windows switch on and off.
-        if (hash(i * 5 + 2) < 0.03) {
+        if (isWindow(i)) {
           const w = 0.5 + 0.5 * Math.sin(t * (0.6 + hash(i) * 1.4) + hash(i * 9) * 40);
           const on = w ** 6;
           out.a += 1.4 * on;
@@ -66,7 +71,9 @@ export function createHeroLightFx(): DotFx {
           return;
         }
         const edge = 0.2 + 0.8 * ss(-3, 20, below);
-        const depth = clamp01((y - HORIZON + 6) / 95);
+        // Measured on the art itself (drift removed): the ground's look never changes as it moves,
+        // which lets DotCanvas draw it once and only slide the bitmap (HeroArt: rigid hill).
+        const depth = clamp01((y - drift - HORIZON + 6) / 95);
         const lit = clamp01(1 - Math.abs(x - LX) / 900);
         out.a = (0.3 + 0.7 * depth + 0.25 * lit) * edge;
         out.s = (0.6 + 0.5 * depth) * (0.7 + 0.3 * edge);

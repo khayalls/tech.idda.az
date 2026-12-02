@@ -13,7 +13,7 @@ const DESKTOP_VIEW: [number, number, number, number] = [0, 220, 1440, 690]; // t
 const MOBILE_VIEW: [number, number, number, number] = [660, 260, 780, 650]; // towers + right of hill
 
 const SOURCES = [
-  { src: "/dots/hill.json", color: "#ffffff" },
+  { src: "/dots/hill.json", color: "#ffffff", rigid: true },
   // Flame Towers morph into the Maiden Tower as the hero scrolls.
   { src: "/dots/flame-towers.json", morphTo: "/dots/maiden-tower.json", color: "#ffffff" },
 ];
