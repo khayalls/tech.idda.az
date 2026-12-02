@@ -89,7 +89,8 @@ export function Header({ locale, nav, a11y }: Props) {
     };
   }, [menuOpen]);
 
-  const tone = onDark ? "text-on-dark" : "text-primary";
+  // The mobile menu is a night-blue sheet: the bar is always light-on-dark while it is open.
+  const tone = onDark || menuOpen ? "text-on-dark" : "text-primary";
 
   return (
     <>

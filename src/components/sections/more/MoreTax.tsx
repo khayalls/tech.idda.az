@@ -42,10 +42,8 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
         other.style.borderRadius = "";
         other.style.boxShadow = "";
       }
-      if (phone.matches) {
-        leave(sheet, rect);
-        return;
-      }
+      // Phones: static rounded bottom (classes), no per-frame radius / shadow repaint.
+      if (phone.matches) return;
       const travel = Math.max(1, rect.height - window.innerHeight);
       const q = Math.min(0.9999, Math.max(0, -rect.top / travel));
       const next = Math.floor(q * n);
@@ -108,7 +106,7 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
 
       {/* Phones: a plain 2-column grid, three benefits per column. Subgrid rows keep icons,
           titles and descriptions on shared lines across both columns. */}
-      <div ref={gridRef} className="min-h-svh bg-page md:hidden">
+      <div ref={gridRef} className="rounded-b-[32px] bg-page shadow-[0_40px_60px_-20px_rgb(3_10_38/0.4)] md:hidden">
         <ul className="container-page section-y grid grid-cols-2 gap-x-4 gap-y-12">
           {t.items.map((item, i) => (
             <li key={item.title} className="row-span-3 grid grid-rows-subgrid gap-y-3">

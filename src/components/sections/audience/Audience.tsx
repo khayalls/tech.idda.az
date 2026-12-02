@@ -35,6 +35,10 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
     const section = sectionRef.current;
     if (!section) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Phones: no scroll-driven lift / scale / blur on the content. iOS scrolls on the compositor
+    // and the JS counter-translation lagged a frame behind it, so the content shook as the sheet
+    // above slid off. There the section simply follows the previous one (see the classes below).
+    const phone = window.matchMedia("(max-width: 767px)");
     let raf = 0;
 
     const update = () => {
@@ -57,10 +61,13 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
         // sticky top), so the next sheet slides over it instead of both scrolling away together.
         content.style.top = `${Math.min(0, vh - content.offsetHeight)}px`;
         const scale = 1 - 0.08 * depth;
-        content.style.transform = depth > 0.001 ? `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})` : "";
-        content.style.filter = !reduce && depth > 0.001 ? `blur(${(depth * 8).toFixed(2)}px)` : "";
+        const fx = !phone.matches && depth > 0.001;
+        content.style.transform = fx ? `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})` : "";
+        content.style.filter = fx && !reduce ? `blur(${(depth * 8).toFixed(2)}px)` : "";
       }
-      if (dimRef.current) dimRef.current.style.opacity = String(depth * 0.55);
+      // While the section top is still below the viewport top nothing of it is visible (the sheet
+      // above covers it), but the sticky-bottom dim would be pushed up over the previous section.
+      if (dimRef.current) dimRef.current.style.opacity = rect.top > 1 ? "0" : String((phone.matches ? cover : depth) * 0.55);
 
       // Visual: whole when a block's centre is mid-screen, transforming half-way between blocks.
       const centers = blocksRef.current.map((b) => {
@@ -113,10 +120,10 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
       ref={sectionRef}
       id="who-can-apply"
       data-header="dark"
-      className="relative z-0 -mt-[100svh] bg-blue-975 text-on-dark"
+      className="relative z-0 -mt-8 bg-blue-975 text-on-dark md:-mt-[100svh]"
     >
       {/* Pinned background (Figma "Gradient"): cyan glow top left, brand blue top right. */}
-      <div aria-hidden="true" className="sticky top-0 h-svh overflow-hidden">
+      <div aria-hidden="true" className="sticky top-0 h-svh overflow-hidden max-md:-mb-[100svh]">
         <div
           className="absolute inset-0"
           style={{
