@@ -30,7 +30,7 @@ const FADE_MS = 400;
  * Residency path finder (Figma 1094:99) as a full-screen, one-question-at-a-time dialog.
  * Opened by any ApplyButton (window event). Each answer moves straight on, as in the Figma flow;
  * Back steps through the history. Progress survives closing, so reopening continues where the
- * visitor left off; "Start over" on the result clears it.
+ * visitor left off; closing on a result starts the next visit afresh.
  *
  * Keyboard: A/B/C pick an option, Esc closes, Tab stays inside the dialog.
  */
@@ -48,6 +48,7 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const timers = useRef<number[]>([]);
+  const onResult = useRef(false);
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
@@ -64,8 +65,15 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
 
   const close = useCallback(() => {
     setShown(false);
+    const finished = onResult.current;
     later(() => {
       setMounted(false);
+      // Closed on a result: the next visit starts from the first question.
+      if (finished) {
+        setHistory([]);
+        setAnswers({});
+        setScreen(FIRST);
+      }
       returnFocus.current?.focus({ preventScroll: true });
     }, FADE_MS);
   }, []);
@@ -123,11 +131,9 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
     go({ kind: "question", id: prev }, -1);
   };
 
-  const restart = () => {
-    setHistory([]);
-    setAnswers({});
-    go(FIRST, -1);
-  };
+  useEffect(() => {
+    onResult.current = screen.kind === "result";
+  }, [screen]);
 
   // Move focus to the new screen's heading (announced by screen readers, no scroll jump).
   useEffect(() => {
@@ -190,43 +196,58 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
       role="dialog"
       aria-modal="true"
       aria-label={t.dialogLabel}
-      className={`fixed inset-0 z-[70] flex flex-col bg-surface text-primary transition-[opacity,transform] duration-400 ease-emphasized ${
+      className={`fixed inset-0 z-[70] flex flex-col bg-page text-primary transition-[opacity,transform] duration-400 ease-emphasized ${
         shown ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
       }`}
     >
       {/* Progress along the longest path still ahead. */}
-      <div className="absolute inset-x-0 top-0 h-1 bg-[rgb(18_18_18/0.06)]" aria-hidden="true">
+      <div className="absolute inset-x-0 top-0 h-1.5 bg-[rgb(18_18_18/0.06)]" aria-hidden="true">
         <div
-          className="h-full origin-left bg-accent transition-transform duration-700 ease-emphasized"
+          className="h-full origin-left bg-neutral-950 transition-transform duration-700 ease-emphasized"
           style={{ transform: `scaleX(${Math.max(0.04, progress)})` }}
         />
       </div>
 
-      <div className="container-page flex h-20 shrink-0 items-center justify-between xl:h-24">
-        {canBack ? (
+      <div className="container-page grid h-20 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 xl:h-24">
+        <div className="flex justify-start">
+          {canBack ? (
+            <button
+              type="button"
+              onClick={back}
+              className="-ml-3 flex h-12 cursor-pointer items-center gap-2 rounded-full px-3 text-label-m text-tertiary transition-colors duration-200 hover:text-primary"
+            >
+              <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
+                <path d="M16 10H4m0 0 5-5m-5 5 5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {t.back}
+            </button>
+          ) : (
+            <>
+              {/* Phones: emblem only, so the centred step label has room. */}
+              <Logo emblemOnly className="h-10 w-auto md:hidden" />
+              <Logo className="hidden h-10 w-auto md:block xl:h-12" />
+            </>
+          )}
+        </div>
+        <p className="text-label-m text-secondary" aria-live="polite">
+          {screen.kind === "result"
+            ? t.result.eyebrow
+            : screen.id === "options"
+              ? t.optionsEyebrow
+              : t.question.replace("{n}", String(answered + 1))}
+        </p>
+        <div className="flex justify-end">
           <button
             type="button"
-            onClick={back}
-            className="-ml-3 flex h-12 cursor-pointer items-center gap-2 rounded-full px-3 text-label-m text-tertiary transition-colors duration-200 hover:text-primary"
+            onClick={close}
+            aria-label={t.close}
+            className="-mr-1 flex size-12 cursor-pointer items-center justify-center rounded-full bg-surface transition-colors duration-200 hover:bg-white/60"
           >
             <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
-              <path d="M16 10H4m0 0 5-5m-5 5 5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
-            {t.back}
           </button>
-        ) : (
-          <Logo className="h-10 w-auto xl:h-12" />
-        )}
-        <button
-          type="button"
-          onClick={close}
-          aria-label={t.close}
-          className="-mr-1 flex size-12 cursor-pointer items-center justify-center rounded-full border border-[rgb(18_18_18/0.12)] transition-colors duration-200 hover:border-[rgb(18_18_18/0.3)]"
-        >
-          <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
-            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </button>
+        </div>
       </div>
 
       <div ref={scrollRef} data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain">
@@ -240,7 +261,7 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
             <Question
               t={t}
               id={screen.id}
-              number={answered + 1}
+              first={answered === 0}
               branch={branch}
               picked={picked}
               headingRef={headingRef}
@@ -253,7 +274,6 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
               answers={answers}
               locale={locale}
               headingRef={headingRef}
-              onRestart={restart}
             />
           )}
         </div>
@@ -267,7 +287,7 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
 function Question({
   t,
   id,
-  number,
+  first,
   branch,
   picked,
   headingRef,
@@ -275,7 +295,7 @@ function Question({
 }: {
   t: FlowText;
   id: QuestionId;
-  number: number;
+  first: boolean;
   branch: "has" | "none";
   picked: string | null;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
@@ -287,9 +307,8 @@ function Question({
 
   return (
     <div className="mx-auto w-full max-w-[640px]">
-      {number === 1 && <p className="mb-10 max-w-[44ch] text-body-m text-tertiary md:mb-12">{t.intro}</p>}
-      <p className="text-label-m text-accent">{isOptions ? t.optionsEyebrow : t.question.replace("{n}", String(number))}</p>
-      <h2 ref={headingRef} tabIndex={-1} className="mt-3 text-heading-m outline-none md:text-heading-l">
+      {first && <p className="mb-10 max-w-[44ch] text-body-m text-tertiary md:mb-12">{t.intro}</p>}
+      <h2 ref={headingRef} tabIndex={-1} className="text-heading-m outline-none md:text-heading-l">
         {q.title}
       </h2>
       {q.hint && <p className="mt-3 text-body-m text-tertiary">{q.hint}</p>}
@@ -308,7 +327,7 @@ function Question({
                 className={`group flex w-full cursor-pointer items-center gap-4 rounded-2xl border px-4 py-4 text-left transition-[background-color,border-color,color,opacity,transform] duration-200 ease-out active:scale-[0.99] md:px-5 md:py-5 ${
                   on
                     ? "border-neutral-950 bg-neutral-950 text-white"
-                    : "border-[rgb(18_18_18/0.12)] bg-surface hover:border-[rgb(18_18_18/0.4)]"
+                    : "border-transparent bg-surface hover:border-[rgb(18_18_18/0.16)]"
                 } ${dim ? "opacity-40" : ""}`}
               >
                 <span
@@ -319,8 +338,8 @@ function Question({
                 >
                   {LETTERS[i]}
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-2">
-                  <span className="text-body-m md:text-body-l">{q.options[o.id]}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-body-m md:text-body-l md:leading-7">{q.options[o.id]}</span>
                   {isOptions && (
                     <span className={`flex flex-wrap gap-x-3 gap-y-1 text-caption ${on ? "text-white/70" : "text-tertiary"}`}>
                       <span>{duration}</span>
