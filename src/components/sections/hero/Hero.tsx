@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import type { DotCanvasControl } from "@/components/dots/DotCanvas";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { watchLines, type SplitLines } from "@/lib/split-lines";
 import { HERO_INTRO, HeroArt } from "./HeroArt";
 import { HeroStars } from "./HeroStars";
+import { HeroTexture, HeroTextureSwitch, readTexture, type Texture } from "./HeroTexture";
 
 // Film grain over the gradient (Figma: texture layer at 20%).
 const GRAIN =
@@ -40,6 +41,12 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const artRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<DotCanvasControl | null>(null);
+  // Design exploration: ?texture=grain|halftone|glass|led|sheen (not linked anywhere).
+  const [texture, setTexture] = useState<{ texture: Texture; asked: boolean }>({ texture: "none", asked: false });
+  useEffect(() => {
+    const sync = () => setTexture(readTexture());
+    sync();
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -250,8 +257,12 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
             >
               <HeroArt className="w-full" controlRef={dotsRef} />
             </div>
+
+            {/* Texture over the background and the art, under the headline (z-10). */}
+            <HeroTexture texture={texture.texture} className="absolute inset-0 z-[5]" />
           </div>
 
+          {texture.asked && <HeroTextureSwitch value={texture.texture} />}
           <div
             ref={dimRef}
             aria-hidden="true"

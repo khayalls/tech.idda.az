@@ -219,3 +219,25 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Hero texture exploration (?texture=…). */
+@keyframes hero-grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-7%, 4%); }
+  33% { transform: translate(5%, -9%); }
+  50% { transform: translate(-11%, -3%); }
+  67% { transform: translate(9%, 8%); }
+  83% { transform: translate(-3%, 11%); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes hero-scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(340%); }
+}
+@keyframes hero-flicker {
+  0%, 100% { opacity: 0; }
+  37% { opacity: 0.015; }
+  38% { opacity: 0; }
+  71% { opacity: 0.025; }
+  72% { opacity: 0; }
+}
