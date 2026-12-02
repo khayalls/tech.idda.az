@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { IconMorph, type IconMorphControl } from "@/components/dots/IconMorph";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { CheckDots } from "./CheckDots";
+import { stableVh } from "@/lib/viewport";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const ss = (a: number, b: number, v: number) => {
@@ -35,11 +36,18 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
     const section = sectionRef.current;
     if (!section) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Phones: no scroll-driven lift / scale / blur on the content. iOS scrolls on the compositor
+    // and the JS counter-translation lagged a frame behind it, so the content shook as the sheet
+    // above slid off. There the section simply follows the previous one (see the classes below).
+    const phone = window.matchMedia("(max-width: 767px)");
+    // Phones with scroll timelines get the CSS reveal (globals.css), so the uncover dim applies;
+    // without them the section just follows the sheet and only the cover dim makes sense.
+    const cssReveal = CSS.supports("animation-timeline: view()") && CSS.supports("timeline-scope: none");
     let raf = 0;
 
     const update = () => {
       raf = 0;
-      const vh = window.innerHeight;
+      const vh = stableVh();
       const rect = section.getBoundingClientRect();
       const s = -rect.top / vh; // viewports scrolled into the section
       // Uncover: content holds still (counter-scroll) and comes forward from depth.
@@ -55,12 +63,16 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
         const lift = reveal < 1 ? (Math.min(1, Math.max(0, s)) - 1) * vh : 0;
         // At the end the content sticks with its bottom on the screen's bottom edge (negative
         // sticky top), so the next sheet slides over it instead of both scrolling away together.
-        content.style.top = `${Math.min(0, vh - content.offsetHeight)}px`;
+        const top = `${Math.min(0, vh - content.offsetHeight)}px`;
+        if (content.style.top !== top) content.style.top = top;
         const scale = 1 - 0.08 * depth;
-        content.style.transform = depth > 0.001 ? `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})` : "";
-        content.style.filter = !reduce && depth > 0.001 ? `blur(${(depth * 8).toFixed(2)}px)` : "";
+        const fx = !phone.matches && depth > 0.001;
+        content.style.transform = fx ? `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})` : "";
+        content.style.filter = fx && !reduce ? `blur(${(depth * 8).toFixed(2)}px)` : "";
       }
-      if (dimRef.current) dimRef.current.style.opacity = String(depth * 0.55);
+      // While the section top is still below the viewport top nothing of it is visible (the sheet
+      // above covers it), but the sticky-bottom dim would be pushed up over the previous section.
+      if (dimRef.current) dimRef.current.style.opacity = rect.top > 1 ? "0" : String((phone.matches && !cssReveal ? cover : depth) * 0.55);
 
       // Visual: whole when a block's centre is mid-screen, transforming half-way between blocks.
       const centers = blocksRef.current.map((b) => {
@@ -113,12 +125,24 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
       ref={sectionRef}
       id="who-can-apply"
       data-header="dark"
-      className="relative z-0 -mt-[100svh] bg-blue-975 text-on-dark"
+      data-theme-color="#16336F"
+      className="audience relative z-0 -mt-8 bg-blue-975 text-on-dark md:-mt-[100svh]"
     >
       {/* Pinned background (Figma "Gradient"): cyan glow top left, brand blue top right. */}
-      <div aria-hidden="true" className="sticky top-0 h-svh overflow-hidden">
+      <div aria-hidden="true" className="audience-bg sticky top-0 h-svh overflow-hidden max-md:-mb-[100svh]">
+        {/* Phones: a softer, wider glow — the desktop ellipse reads as a hard cyan patch on a
+            narrow screen. */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 md:hidden"
+          style={{
+            background:
+              "radial-gradient(120% 60% at -10% -5%, color-mix(in oklab, var(--color-cyan-400) 42%, transparent), transparent 70%)," +
+              "radial-gradient(110% 55% at 110% -5%, color-mix(in oklab, var(--color-blue-700) 70%, transparent), transparent 72%)," +
+              "linear-gradient(180deg, #16336f 0%, #0e2556 45%, #0b1e4a 75%, var(--color-blue-950) 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-0 max-md:hidden"
           style={{
             background:
               "radial-gradient(48% 62% at 0% 0%, color-mix(in oklab, var(--color-cyan-400) 85%, transparent), transparent 72%)," +
@@ -131,7 +155,7 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
 
       <div
         ref={contentRef}
-        className="sticky"
+        className="audience-content sticky"
         style={{ transformOrigin: "50% 50%" }}
       >
         <div className="container-page pt-28 pb-24 md:pt-32">

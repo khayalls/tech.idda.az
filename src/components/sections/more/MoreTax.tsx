@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { DotIcon, type IconName } from "@/components/dots/DotIcon";
 import { IconMorph, type IconMorphControl } from "@/components/dots/IconMorph";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { stableVh } from "@/lib/viewport";
 
 const STEP_SVH = 65; // scroll length per benefit (long enough to read each description)
 
@@ -42,11 +43,9 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
         other.style.borderRadius = "";
         other.style.boxShadow = "";
       }
-      if (phone.matches) {
-        leave(sheet, rect);
-        return;
-      }
-      const travel = Math.max(1, rect.height - window.innerHeight);
+      // Phones: static rounded bottom (classes), no per-frame radius / shadow repaint.
+      if (phone.matches) return;
+      const travel = Math.max(1, rect.height - stableVh());
       const q = Math.min(0.9999, Math.max(0, -rect.top / travel));
       const next = Math.floor(q * n);
       // Icon: whole at the middle of each step, half-way through its transform at the boundary.
@@ -68,7 +67,7 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
     // round off and it casts a soft shadow onto the layer it uncovers.
     const leave = (el: HTMLElement | null, rect: DOMRect) => {
       if (!el) return;
-      const k = Math.min(1, Math.max(0, (window.innerHeight - rect.bottom) / (window.innerHeight * 0.25)));
+      const k = Math.min(1, Math.max(0, (stableVh() - rect.bottom) / (stableVh() * 0.25)));
       const r = Math.round(32 * k);
       el.style.borderRadius = r ? `0 0 ${r}px ${r}px` : "";
       el.style.boxShadow = k ? `0 40px 60px -20px rgb(3 10 38 / ${(0.4 * k).toFixed(3)})` : "";
@@ -90,7 +89,7 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
     const section = sectionRef.current;
     if (!section) return;
     const top = section.getBoundingClientRect().top + window.scrollY;
-    const travel = section.offsetHeight - window.innerHeight;
+    const travel = section.offsetHeight - stableVh();
     const y = top + ((i + 0.5) / n) * travel;
     const lenis = (window as unknown as { lenis?: { scrollTo: (y: number, o?: object) => void } }).lenis;
     if (lenis) lenis.scrollTo(y, { duration: 1 });
@@ -108,12 +107,20 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
 
       {/* Phones: a plain 2-column grid, three benefits per column. Subgrid rows keep icons,
           titles and descriptions on shared lines across both columns. */}
-      <div ref={gridRef} className="min-h-svh bg-page md:hidden">
-        <ul className="container-page section-y grid grid-cols-2 gap-x-4 gap-y-12">
+      {/* White cards on the page grey: each card spans three subgrid rows (icon, title, text),
+          so both cards in a row share the same line positions and the same height. */}
+      <div
+        ref={gridRef}
+        data-sheet="more"
+        className="min-h-svh rounded-b-[32px] bg-page shadow-[0_40px_60px_-20px_rgb(3_10_38/0.4)] md:hidden"
+      >
+        {/* Bottom padding = the side margin, so the last cards sit as far from the sheet's edge
+            as from the screen's sides. */}
+        <ul className="container-page grid grid-cols-2 gap-3 pt-16 pb-(--page-margin)">
           {t.items.map((item, i) => (
-            <li key={item.title} className="row-span-3 grid grid-rows-subgrid gap-y-3">
-              <DotIcon name={item.icon as IconName} id={`more-${i}`} className="size-11" />
-              <h3 className="text-body-m text-primary">{item.title}</h3>
+            <li key={item.title} className="row-span-3 grid grid-rows-subgrid gap-y-2 rounded-2xl bg-surface p-4">
+              <DotIcon name={item.icon as IconName} id={`more-${i}`} className="mb-2 size-8" />
+              <h3 className="text-[17px]/6 text-primary">{item.title}</h3>
               <p className="text-caption text-secondary">{item.body}</p>
             </li>
           ))}

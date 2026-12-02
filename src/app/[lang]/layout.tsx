@@ -29,6 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: "#2457B0",
+  // One look only: the site is designed light and must not follow the phone's dark mode
+  // (form controls, scrollbars, Chrome's auto-dark for web contents).
+  colorScheme: "only light",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {

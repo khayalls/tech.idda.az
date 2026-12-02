@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { heroIntroStart, startHeroIntro, WIPE_FROM, WIPE_TO, wipeEase } from "./intro-clock";
+import { stableVh } from "@/lib/viewport";
 
 /** One star per this many CSS px² of hero area (≈ 520 stars at 1440×900). */
 const DENSITY = 2500;
@@ -33,6 +34,11 @@ type Props = {
 
 /** Same edge as DotCanvas' "wipe" reveal, so the sky and the art come in as one. */
 const WIPE_BAND = 0.4;
+/** Alpha steps for batching, and the frame budget once the intro is over. */
+const A_STEPS = 12;
+const FRAME_MS = 32;
+const FADE_FROM = 0.7;
+const FADE_TO = 0.92;
 /** If the art has not started the intro by then (ms after mount), the sky starts on its own. */
 const WIPE_FALLBACK = 2500;
 
@@ -58,6 +64,7 @@ export function HeroStars({ className = "", wipe }: Props) {
     let raf = 0;
     let last = 0;
     let visible = true;
+    const paths: (Path2D | null)[][] = [new Array(A_STEPS + 1).fill(null), new Array(A_STEPS + 1).fill(null)];
     let top = 0;
     const born = performance.now();
 
@@ -83,7 +90,8 @@ export function HeroStars({ className = "", wipe }: Props) {
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       top = rect.top;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Sub-pixel points need no retina backing store; 1× quarters the pixels pushed per frame.
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.5);
       const changed = Math.abs(rect.width - w) > 1 || Math.abs(rect.height - h) > 1;
       w = rect.width;
       h = rect.height;
@@ -105,11 +113,13 @@ export function HeroStars({ className = "", wipe }: Props) {
         const t0 = heroIntroStart();
         const p = t0 === undefined ? 0 : Math.min(1, Math.max(0, (now - t0 - wipeDelay) / wipeMs));
         if (p < 1) {
-          const vh = window.innerHeight;
+          const vh = stableVh();
           edge = vh * (WIPE_FROM + (WIPE_TO - WIPE_FROM) * wipeEase(p));
           band = 1 / (vh * WIPE_BAND);
         }
       }
+      // Batched: one path per (colour, alpha step) instead of a fill() per star.
+      for (const set of paths) set.fill(null);
       for (const s of stars) {
         if (dt) {
           // Heading turns slowly and differently for every star: a calm random walk.
@@ -128,17 +138,38 @@ export function HeroStars({ className = "", wipe }: Props) {
           if (d > 0) grow = 1 - d * d * (3 - 2 * d);
         }
         const k = reduce ? 1 : 0.6 + 0.4 * Math.sin(t * s.tw + s.ph);
-        ctx.globalAlpha = s.a * k;
-        ctx.fillStyle = s.cool ? "#cfeeff" : "#ffffff";
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * grow, 0, Math.PI * 2);
-        ctx.fill();
+        // The sky thins out above the ground (70% → 92% of the height), baked in here rather
+        // than a CSS mask over a canvas that changes every frame.
+        const fy = s.y / h;
+        const fade = fy <= FADE_FROM ? 1 : fy >= FADE_TO ? 0 : 1 - (fy - FADE_FROM) / (FADE_TO - FADE_FROM);
+        const al = Math.round(s.a * k * fade * A_STEPS);
+        if (al <= 0) continue;
+        const set = paths[s.cool ? 1 : 0];
+        const path = (set[al] ??= new Path2D());
+        const r = s.r * grow;
+        path.moveTo(s.x + r, s.y);
+        path.arc(s.x, s.y, r, 0, Math.PI * 2);
+      }
+      for (let c = 0; c < 2; c++) {
+        ctx.fillStyle = c ? "#cfeeff" : "#ffffff";
+        paths[c].forEach((path, al) => {
+          if (!path) return;
+          ctx.globalAlpha = al / A_STEPS;
+          ctx.fill(path);
+        });
       }
       ctx.globalAlpha = 1;
     };
 
     const tick = (now: number) => {
       raf = 0;
+      // Slow drift and twinkle: ~30 fps is enough (full rate only during the intro wipe).
+      const t0 = heroIntroStart();
+      const intro = !!wipeMs && (t0 === undefined || now - t0 < wipeDelay + wipeMs);
+      if (!intro && last && now - last < FRAME_MS) {
+        if (visible) raf = requestAnimationFrame(tick);
+        return;
+      }
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       draw(now, dt);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ApplyButton } from "@/components/apply/ApplyButton";
@@ -43,16 +43,45 @@ export function Header({ locale, nav, a11y }: Props) {
   const [showCta, setShowCta] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // Current colour under the header; the open menu (night blue) overrides it.
+  const sectionColor = useRef("#F5F5F5");
+  const menuOpenRef = useRef(false);
+  const paintThemeColor = useCallback(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const c = menuOpenRef.current ? "#0A1A4D" : sectionColor.current;
+    if (meta && meta.content !== c) meta.content = c;
+  }, []);
+  useEffect(() => {
+    menuOpenRef.current = menuOpen;
+    paintThemeColor();
+  }, [menuOpen, paintThemeColor]);
+
   useEffect(() => {
     let ticking = false;
-    const update = () => {
-      ticking = false;
-      const y = window.scrollY;
-      // Theme follows whichever section is visually on top under the header (sections can overlap).
+    let probedAt = -1e9;
+    let trailing = 0;
+    // Theme follows whichever section is visually on top under the header (sections can overlap).
+    // A hit test per scroll frame is costly on phones: probe every ~24px of travel, plus once
+    // after scrolling stops so the final state is always right.
+    const probe = () => {
+      probedAt = window.scrollY;
       const under = document
         .elementsFromPoint(window.innerWidth / 2, 40)
         .find((el) => !el.closest("header") && el.closest("[data-header]"));
-      setOnDark(under?.closest<HTMLElement>("[data-header]")?.dataset.header === "dark");
+      const section = under?.closest<HTMLElement>("[data-header]");
+      const dark = section?.dataset.header === "dark";
+      setOnDark(dark);
+      // Browser chrome (Safari's bars, Android's status bar) takes the colour of what is under
+      // the header, so it reads as part of the page. Sections can name it (data-theme-color).
+      sectionColor.current = section?.dataset.themeColor ?? (dark ? "#030A26" : "#F5F5F5");
+      paintThemeColor();
+    };
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      if (Math.abs(y - probedAt) >= 24) probe();
+      window.clearTimeout(trailing);
+      trailing = window.setTimeout(probe, 120);
       setScrolled(y > 8);
       // Pages without a hero: show the CTA as soon as the page scrolls.
       if (!document.querySelector("[data-hero-cta]")) setShowCta(y > 8);
@@ -70,11 +99,12 @@ export function Header({ locale, nav, a11y }: Props) {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      window.clearTimeout(trailing);
       window.removeEventListener("hero-cta", onHeroCta);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [paintThemeColor]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -89,7 +119,10 @@ export function Header({ locale, nav, a11y }: Props) {
     };
   }, [menuOpen]);
 
-  const tone = onDark ? "text-on-dark" : "text-primary";
+  // The mobile menu is a night-blue sheet: the bar is always light-on-dark while it is open.
+  const tone = onDark || menuOpen ? "text-on-dark" : "text-primary";
+  // The CTA stays (or appears) while the mobile menu is open: it is the menu's main action.
+  const ctaOn = showCta || menuOpen;
 
   return (
     <>
@@ -131,20 +164,21 @@ export function Header({ locale, nav, a11y }: Props) {
             <div
               className="relative flex items-center transition-[padding] duration-500 ease-emphasized"
               // Show: room opens first, the button follows. Hide: the button fades, then room closes.
-              style={{ paddingRight: showCta && !menuOpen ? ctaW : 0, transitionDelay: showCta && !menuOpen ? "0ms" : "180ms" }}
+              style={{ paddingRight: ctaOn ? ctaW : 0, transitionDelay: ctaOn ? "0ms" : "180ms" }}
             >
               <LanguageSwitcher current={locale} label={a11y.language} className="hidden md:block" />
               <div
                 ref={ctaRef}
                 className={`absolute top-1/2 right-0 -translate-y-1/2 pr-2 pl-4 transition-[opacity,transform] duration-500 ease-emphasized md:pr-0 md:pl-8 ${
-                  showCta && !menuOpen ? "scale-100 opacity-100 delay-[280ms]" : "pointer-events-none scale-95 opacity-0"
+                  ctaOn ? `scale-100 opacity-100 ${menuOpen ? "" : "delay-[280ms]"}` : "pointer-events-none scale-95 opacity-0"
                 }`}
-                aria-hidden={!showCta || menuOpen}
+                aria-hidden={!ctaOn}
               >
                 <ApplyButton
                   size="bar"
-                  variant={onDark ? "light" : "ink"}
-                  tabIndex={showCta && !menuOpen ? undefined : -1}
+                  variant={onDark || menuOpen ? "light" : "ink"}
+                  tabIndex={ctaOn ? undefined : -1}
+                  onClick={() => setMenuOpen(false)}
                 >
                   {nav.apply}
                 </ApplyButton>

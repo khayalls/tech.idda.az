@@ -207,6 +207,8 @@
 
 @layer base {
   html {
+    /* Light only, whatever the OS / browser theme (see also the color-scheme meta). */
+    color-scheme: only light;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     /* No rubber-band gap: overscroll above shows the hero blue, below shows the page colour.
@@ -246,5 +248,52 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Hero light shafts (HeroRays): a slow sway. */
+@keyframes hero-rays {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(3deg); }
+}
+
+/*
+ * Phones: "Who can apply" waits underneath while the More-than-tax sheet slides off it, as on
+ * desktop, but driven by a scroll timeline (runs on the compositor, in step with the scroll).
+ * The JS version lagged a frame behind iOS scrolling and shook. Without scroll-timeline support
+ * the section simply follows the sheet (the default classes).
+ */
+@keyframes audience-lift {
+  from { transform: translate3d(0, -100svh, 0); }
+  to { transform: none; }
+}
+@media (max-width: 767px) {
+  @supports (animation-timeline: view()) and (timeline-scope: none) {
+    #main { timeline-scope: --more-sheet; }
+    [data-sheet="more"] { view-timeline: --more-sheet block; }
+    .audience { margin-top: -100svh; }
+    .audience-bg { margin-bottom: 0; }
+    .audience-content {
+      animation: audience-lift linear both;
+      animation-timeline: --more-sheet;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* Phones: the footer's "waits underneath, then comes forward" reveal (FooterReveal) as a
+   scroll-driven animation; same curve as the desktop JS (80% held back, 96% → 100% scale). */
+@keyframes footer-rise {
+  from { transform: translate3d(0, -80%, 0) scale(0.96); }
+  to { transform: none; }
+}
+@media (max-width: 767px) {
+  @supports (animation-timeline: view()) {
+    .footer-reveal { view-timeline: --footer block; }
+    .footer-reveal-inner {
+      animation: footer-rise linear both;
+      animation-timeline: --footer;
+      animation-range: entry 0% entry 100%;
+    }
   }
 }

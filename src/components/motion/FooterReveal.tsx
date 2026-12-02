@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { stableVh } from "@/lib/viewport";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -18,8 +19,9 @@ export function FooterReveal({ children, className }: { children: ReactNode; cla
     const inner = innerRef.current;
     if (!outer || !inner) return;
     let raf = 0;
-    // Phones: no parallax. Mobile browsers resize the viewport while the toolbar collapses and
-    // deliver scroll in bursts, so the counter-translation visibly shook the footer.
+    // Phones: not from JS. Mobile browsers resize the viewport while the toolbar collapses and
+    // deliver scroll in bursts, so a JS counter-translation shook the footer. There the same
+    // motion runs as a CSS scroll-driven animation (globals.css), in step with the scroll.
     const phone = window.matchMedia("(max-width: 767px)");
     const update = () => {
       raf = 0;
@@ -28,7 +30,7 @@ export function FooterReveal({ children, className }: { children: ReactNode; cla
         return;
       }
       const rect = outer.getBoundingClientRect();
-      const vh = window.innerHeight;
+      const vh = stableVh();
       const h = rect.height;
       const shown = Math.min(h, Math.max(0, vh - rect.top)); // px of footer inside the viewport
       const p = h ? clamp01(shown / Math.min(h, vh)) : 1;
@@ -48,8 +50,8 @@ export function FooterReveal({ children, className }: { children: ReactNode; cla
   }, []);
 
   return (
-    <div ref={outerRef} className={`relative overflow-hidden ${className ?? ""}`}>
-      <div ref={innerRef} className="origin-[50%_0%] will-change-transform">
+    <div ref={outerRef} className={`footer-reveal relative overflow-hidden ${className ?? ""}`}>
+      <div ref={innerRef} className="footer-reveal-inner origin-[50%_0%] will-change-transform">
         {children}
       </div>
     </div>

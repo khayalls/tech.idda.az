@@ -6,7 +6,9 @@ import type { DotCanvasControl } from "@/components/dots/DotCanvas";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { watchLines, type SplitLines } from "@/lib/split-lines";
 import { HERO_INTRO, HeroArt } from "./HeroArt";
+import { HeroRays } from "./HeroRays";
 import { HeroStars } from "./HeroStars";
+import { stableVh } from "@/lib/viewport";
 
 // Film grain over the gradient (Figma: texture layer at 20%).
 const GRAIN =
@@ -53,16 +55,25 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
     let titleLines: SplitLines | null = null;
     let ctaGone = false;
     let supportLines: SplitLines | null = null;
+    // Phones: no blur filters on scroll (opacity / transform only). Blurring the whole hero
+    // (dot canvas included) every frame was the most expensive part of scrolling past it.
+    const phone = window.matchMedia("(max-width: 767px)");
+    const lineTops: number[] = [];
 
     const update = () => {
       raf = 0;
       const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight;
+      const vh = stableVh();
       const cover = vh * COVER;
       const travel = Math.max(1, rect.height - vh - cover);
       const scrolled = -rect.top;
       const p = clamp01(scrolled / travel);
       const c = clamp01((scrolled - travel) / cover);
+      const soft = !reduce && !phone.matches;
+      // Read line positions before any style write below (a read after a write forces layout).
+      // They lag one frame behind the track transform, which is invisible.
+      if (titleLines) titleLines.masks.forEach((m, i) => (lineTops[i] = m.getBoundingClientRect().top));
+      const ctaTop = ctaRef.current?.getBoundingClientRect().top ?? 0;
 
       const bg = bgRef.current;
       if (bg)
@@ -84,15 +95,15 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
         // Only once scrolling has started: on phones the headline's top lines already rest in
         // that band, and must stay sharp on load.
         const moving = ss(0, 0.06, tp);
-        const near = (el: HTMLElement) => moving * ss(vh * 0.3, 88, el.getBoundingClientRect().top);
+        const near = (top: number) => moving * ss(vh * 0.3, 88, top);
         titleLines.moves.forEach((m, i) => {
-          const k = Math.max(ss(0.1 + i * 0.05, 0.36 + i * 0.05, tp), near(titleLines!.masks[i]));
+          const k = Math.max(ss(0.1 + i * 0.05, 0.36 + i * 0.05, tp), near(lineTops[i]));
           m.style.opacity = k ? String(1 - k) : "";
-          m.style.filter = k ? `blur(${(k * 6).toFixed(2)}px)` : "";
+          m.style.filter = k && soft ? `blur(${(k * 6).toFixed(2)}px)` : "";
         });
         const cta = ctaRef.current;
         if (cta) {
-          const k = Math.max(ss(0.1 + n * 0.05, 0.36 + n * 0.05, tp), near(cta));
+          const k = Math.max(ss(0.1 + n * 0.05, 0.36 + n * 0.05, tp), near(ctaTop));
           cta.style.opacity = String(1 - k);
           cta.style.visibility = k > 0.99 ? "hidden" : "visible";
           // Tell the header (same frame, no polling) when the hero CTA hands over.
@@ -113,7 +124,7 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
           const k = ss(0.2 + i * 0.04, 0.42 + i * 0.04, tp);
           m.style.transform = k < 1 ? `translate3d(0, ${((1 - k) * 0.35).toFixed(3)}em, 0)` : "";
           m.style.opacity = String(k);
-          m.style.filter = k < 1 ? `blur(${((1 - k) * 12).toFixed(2)}px)` : "";
+          m.style.filter = k < 1 && soft ? `blur(${((1 - k) * 12).toFixed(2)}px)` : "";
         });
       }
 
@@ -128,8 +139,7 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
       const content = contentRef.current;
       if (content) {
         content.style.transform = c ? `scale(${1 - 0.1 * c})` : "";
-        content.style.filter =
-          c && !reduce ? `blur(${(c * 8).toFixed(2)}px)` : "";
+        content.style.filter = c && soft ? `blur(${(c * 8).toFixed(2)}px)` : "";
       }
       if (dimRef.current) dimRef.current.style.opacity = String(c * 0.55);
     };
@@ -177,6 +187,7 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
       ref={sectionRef}
       id="top"
       data-header="dark"
+      data-theme-color="#3A6DC5"
       className="relative h-[350svh] bg-blue-975 text-on-dark"
     >
       <div className="sticky top-0 h-svh min-h-[560px] overflow-hidden">
@@ -208,8 +219,11 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
           {/* Night sky over the whole hero, behind text and art; it thins out above the ground. */}
           <HeroStars
             wipe={HERO_INTRO}
-            className="pointer-events-none absolute inset-0 -z-[5] size-full [mask-image:linear-gradient(to_bottom,#000_70%,transparent_92%)]"
+            className="pointer-events-none absolute inset-0 -z-[5] size-full"
           />
+
+          {/* Light shafts from the glow, behind the art: the towers and headline stay on top. */}
+          <HeroRays className="absolute inset-0 -z-[4]" />
 
           {/* Everything on the blue: scales and blurs as the next section covers the hero. */}
           <div

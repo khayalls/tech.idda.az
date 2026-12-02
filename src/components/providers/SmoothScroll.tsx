@@ -44,7 +44,9 @@ export function SmoothScroll() {
     const veil = document.createElement("div");
     veil.setAttribute("aria-hidden", "true");
     veil.style.cssText =
-      "position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;" +
+      // display:none at rest: a full-screen backdrop-filter, even at 0px, is a render surface the
+      // compositor re-blurs every frame. It only exists while a warp runs.
+      "position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;display:none;" +
       "backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);";
     document.body.appendChild(veil);
 
@@ -53,6 +55,7 @@ export function SmoothScroll() {
 
     const setWarp = (k: number) => {
       const blur = (BLUR * k).toFixed(2);
+      veil.style.display = k > 0.001 ? "block" : "none";
       veil.style.opacity = k > 0.001 ? "1" : "0";
       veil.style.backdropFilter = `blur(${blur}px)`;
       veil.style.setProperty("-webkit-backdrop-filter", `blur(${blur}px)`);

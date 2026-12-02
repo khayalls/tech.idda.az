@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { loadDots, type DotLayer } from "./dot-data";
 import { buildMorph, type MorphPair } from "./morph";
+import { stableVh } from "@/lib/viewport";
 
 export type DotSource = {
   src: string;
@@ -10,7 +11,18 @@ export type DotSource = {
   color?: string;
   /** Morph this layer into another dot file; progress comes from `controlRef.setMorph`. */
   morphTo?: string;
+  /**
+   * The layer only ever moves as a whole (`setLayerOffset`): no morph, no time-based fx, and its
+   * fx look does not depend on the offset. It is then rendered once and blitted, which takes its
+   * dots out of every scroll frame. Rigid layers must come before the others.
+   */
+  rigid?: boolean;
 };
+
+/** Extra design units rendered above/below a rigid layer's cache, room for its offset. */
+const RIGID_PAD = 96;
+const ALL = -1;
+const NON_RIGID = -2;
 
 export type RevealOptions = {
   /** Where the wave starts. */
@@ -66,7 +78,18 @@ export type DotFx = {
   frame?: (t: number, layers: DotFxLayer[], morph: number) => void;
   /** Per dot; x/y in design units including the layer offset. `out` starts at a=1, s=1, tint=0. */
   dot: (layer: number, i: number, x: number, y: number, t: number, out: DotFxOut) => void;
+  /**
+   * The few dots whose look depends on time (asked once per dot after load). With it, an animated
+   * fx at rest redraws only these over a cached frame of the rest, at ~30 fps.
+   */
+  live?: (layer: number, i: number) => boolean;
 };
+
+const TAU = Math.PI * 2;
+/** Alpha is quantised to this many steps so dots can be batched (invisible at these sizes). */
+const ALPHA_STEPS = 16;
+/** Frame budget for the ambient (fx-only) animation: ~30 fps is plenty for slow twinkles. */
+const AMBIENT_MS = 32;
 
 const TINT_STEPS = 12;
 function hexRgb(hex: string): [number, number, number] {
@@ -124,6 +147,7 @@ export type DotCanvasProps = {
 
 type Layer = {
   color: string;
+  rigid?: boolean;
   ramp?: string[];
   count: number;
   space: [number, number];
@@ -214,6 +238,19 @@ export function DotCanvas({
     let revealEnd = 0;
     let morphP = 0;
     let morphDirty = true;
+    // Batching scratch: one Path2D per (tint step, alpha step), reused across layers.
+    const buckets: (Path2D | null)[] = new Array((TINT_STEPS + 1) * (ALPHA_STEPS + 1)).fill(null);
+    const used: number[] = [];
+    // Per layer: the fx's live dots (mask + index list), or undefined.
+    let live: ({ mask: Uint8Array; list: Uint32Array } | undefined)[] = [];
+    // Cached still frame (everything but the live dots) for animated fx at rest.
+    let still: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null = null;
+    let stillDirty = true;
+    let dpr = 1;
+    let lastDraw = 0;
+    // Rigid layers: indices and their cached bitmaps (see DotSource.rigid).
+    let rigidIdx: number[] = [];
+    const rigid: ({ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; dirty: boolean } | undefined)[] = [];
     const pendingOffsets: Record<number, [number, number]> = {};
 
     // Layout state (CSS pixels).
@@ -234,10 +271,17 @@ export function DotCanvas({
       canvasTop = rect.top;
       cssW = rect.width;
       cssH = rect.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Phones: 1.5× backing store. Dots stay crisp and the per-frame upload is ~45% smaller.
+      dpr = Math.min(window.devicePixelRatio || 1, cssW < 768 ? 1.5 : 2);
       canvas.width = Math.max(1, Math.round(cssW * dpr));
       canvas.height = Math.max(1, Math.round(cssH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (still) {
+        still.canvas.width = canvas.width;
+        still.canvas.height = canvas.height;
+      }
+      stillDirty = true;
+      for (const c of rigid) if (c) c.dirty = true;
       const space = layers[0]?.space ?? [1, 1];
       const vb = vbKey ? (vbKey.split(",").map(Number) as [number, number, number, number]) : [0, 0, space[0], space[1]];
       const sx = cssW / vb[2];
@@ -263,12 +307,13 @@ export function DotCanvas({
       return delays;
     };
 
-    const draw = (now: number) => {
-      if (morphDirty) {
-        for (const l of layers) if (l.morph) applyMorph(l, morphP);
-        morphDirty = false;
-      }
-      ctx.clearRect(0, 0, cssW, cssH);
+    /**
+     * One pass over the dots into `g`. mode 0: every dot · 1: all but the fx's live dots (the
+     * cached still frame) · 2: only the live dots (drawn over the cached frame every tick).
+     * Dots are batched into one Path2D per (tint step, alpha step) and filled once per batch —
+     * a fill() per dot was the main cost (12k+ dots per frame in the hero).
+     */
+    const pass = (g: CanvasRenderingContext2D, now: number, mode: 0 | 1 | 2, sel: number = ALL) => {
       const elapsed = now - start;
       const dur = rv?.duration ?? 700;
       const R = pointerRadius;
@@ -284,7 +329,7 @@ export function DotCanvas({
       let wipeBand = 1;
       const wipeDown = rv?.from !== "bottom";
       if (wipe) {
-        const vh = window.innerHeight;
+        const vh = stableVh();
         const p = Math.min(1, Math.max(0, (elapsed - (rv?.delay ?? 0)) / (rv?.duration ?? 1400)));
         const e = WIPE_FROM + (WIPE_TO - WIPE_FROM) * easeSine(p);
         wipeEdge = vh * (wipeDown ? e : 1 - e);
@@ -296,12 +341,19 @@ export function DotCanvas({
 
       for (let li = 0; li < layers.length; li++) {
         const l = layers[li];
-        ctx.fillStyle = l.color;
-        let fill = -1;
+        if (sel >= 0 ? li !== sel : sel === NON_RIGID && l.rigid) continue;
+        let fill = 0;
         const ramp = l.ramp;
         const { d, a, count, revealDelay, ox, oy, sx, sy, vx, vy } = l;
         const x = l.x, y = l.y;
-        for (let i = 0; i < count; i++) {
+        const liveL = live[li];
+        const idx = mode === 2 ? liveL?.list : undefined;
+        if (mode === 2 && !idx) continue;
+        const n = idx ? idx.length : count;
+        used.length = 0;
+        for (let j = 0; j < n; j++) {
+          const i = idx ? idx[j] : j;
+          if (mode === 1 && liveL && liveL.mask[i]) continue;
           let k = 1;
           let ka = 1;
           if (wipe) {
@@ -329,13 +381,7 @@ export function DotCanvas({
             alpha *= out.a;
             r *= out.s;
             if (alpha < 0.01) continue;
-            if (ramp) {
-              const b = Math.round((out.tint < 0 ? 0 : out.tint > 1 ? 1 : out.tint) * TINT_STEPS);
-              if (b !== fill) {
-                fill = b;
-                ctx.fillStyle = ramp[b];
-              }
-            }
+            if (ramp) fill = Math.round((out.tint < 0 ? 0 : out.tint > 1 ? 1 : out.tint) * TINT_STEPS);
           }
           let f = 0;
           let tx = 0, ty = 0;
@@ -384,14 +430,96 @@ export function DotCanvas({
           }
           const pr = r * scale;
           if (pr < 0.15) continue;
-          ctx.globalAlpha = alpha > 1 ? 1 : alpha;
-          ctx.beginPath();
-          ctx.arc(offX + (hx + sx[i]) * scale, offY + (hy + sy[i]) * scale, pr, 0, Math.PI * 2);
-          ctx.fill();
+          const al = Math.round((alpha > 1 ? 1 : alpha) * ALPHA_STEPS);
+          if (al <= 0) continue;
+          const bk = fill * (ALPHA_STEPS + 1) + al;
+          let path = buckets[bk];
+          if (!path) {
+            path = buckets[bk] = new Path2D();
+            used.push(bk);
+          }
+          const cx = offX + (hx + sx[i]) * scale, cy = offY + (hy + sy[i]) * scale;
+          if (pr * dpr < 1.25) {
+            // Under ~1 device pixel a circle and a square of the same area look the same, and a
+            // rect is far cheaper to build and fill than an arc.
+            const h = pr * 0.886;
+            path.rect(cx - h, cy - h, h * 2, h * 2);
+          } else {
+            path.moveTo(cx + pr, cy);
+            path.arc(cx, cy, pr, 0, TAU);
+          }
+        }
+        for (const bk of used) {
+          const t = Math.floor(bk / (ALPHA_STEPS + 1));
+          g.fillStyle = ramp ? ramp[t] : l.color;
+          g.globalAlpha = (bk % (ALPHA_STEPS + 1)) / ALPHA_STEPS;
+          g.fill(buckets[bk]!);
+          buckets[bk] = null;
         }
       }
-      springsActive = moving;
-      ctx.globalAlpha = 1;
+      g.globalAlpha = 1;
+      return moving;
+    };
+
+    const blitRigid = (li: number, now: number) => {
+      const l = layers[li];
+      const pad = RIGID_PAD * scale;
+      let c = rigid[li];
+      if (!c) {
+        const canvasEl = document.createElement("canvas");
+        const g = canvasEl.getContext("2d");
+        if (!g) return;
+        c = rigid[li] = { canvas: canvasEl, ctx: g, dirty: true };
+      }
+      if (c.dirty) {
+        c.canvas.width = Math.max(1, Math.round(cssW * dpr));
+        c.canvas.height = Math.max(1, Math.round((cssH + 2 * pad) * dpr));
+        c.ctx.setTransform(dpr, 0, 0, dpr, 0, pad * dpr);
+        // Render at offset 0; the blit below applies the live offset.
+        const { ox, oy } = l;
+        l.ox = l.oy = 0;
+        pass(c.ctx, now, 0, li);
+        l.ox = ox;
+        l.oy = oy;
+        c.dirty = false;
+      }
+      ctx.drawImage(c.canvas, l.ox * scale, l.oy * scale - pad, cssW, cssH + 2 * pad);
+    };
+
+    const draw = (now: number) => {
+      // The art moved this frame (scroll morph / drift): while it keeps moving, caching a still
+      // frame would only add a second pass and a blit, so draw straight and cache once it rests.
+      const moved = morphDirty;
+      if (morphDirty) {
+        for (const l of layers) if (l.morph) applyMorph(l, morphP);
+        morphDirty = false;
+        stillDirty = true;
+      }
+      ctx.clearRect(0, 0, cssW, cssH);
+      if (pointer.strength > 0.001 || springsActive || ripples.length > 0 || !revealDone) {
+        // Pointer lens / ripple / intro: dots move individually everywhere — draw every dot.
+        springsActive = pass(ctx, now, 0);
+        stillDirty = true;
+        return;
+      }
+      // Rigid layers: one cached bitmap each, moved by the layer offset.
+      for (const li of rigidIdx) blitRigid(li, now);
+      if (moved || !still || !live.some(Boolean)) {
+        springsActive = pass(ctx, now, 0, NON_RIGID);
+        stillDirty = true;
+        return;
+      }
+      // At rest only the fx's live dots change: re-render the still frame when the art itself
+      // changed (scroll morph / drift, resize), then just blit it and draw the live dots over it.
+      if (stillDirty) {
+        still.ctx.setTransform(1, 0, 0, 1, 0, 0);
+        still.ctx.clearRect(0, 0, still.canvas.width, still.canvas.height);
+        still.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pass(still.ctx, now, 1, NON_RIGID);
+        stillDirty = false;
+      }
+      ctx.drawImage(still.canvas, 0, 0, cssW, cssH);
+      springsActive = pass(ctx, now, 2, NON_RIGID);
     };
 
     const tick = (now: number) => {
@@ -401,6 +529,14 @@ export function DotCanvas({
       pointer.x += (pointer.tx - pointer.x) * 0.18;
       pointer.y += (pointer.ty - pointer.y) * 0.18;
       pointer.strength += (pointer.target - pointer.strength) * 0.12;
+      // Only the ambient fx is running (cached still frame, nothing else moving): ~30 fps.
+      const ambient = revealDone && !stillDirty && !morphDirty && !springsActive && ripples.length === 0 &&
+        Math.abs(pointer.target - pointer.strength) < 0.002 && pointer.strength < 0.001;
+      if (ambient && now - lastDraw < AMBIENT_MS) {
+        if (visible) raf = requestAnimationFrame(tick);
+        return;
+      }
+      lastDraw = now;
       draw(now);
       const pointerSettled =
         Math.abs(pointer.target - pointer.strength) < 0.002 && Math.abs(pointer.tx - pointer.x) < 0.5;
@@ -491,7 +627,7 @@ export function DotCanvas({
           const color = s.color ?? "#fff";
           if (!s.morphTo) {
             const c = base.count;
-            const l: Layer = { color, count: c, space: base.space, x: base.x, y: base.y, d: base.d, a: base.a, revealDelay: new Float32Array(0), ox: 0, oy: 0, sx: new Float32Array(c), sy: new Float32Array(c), vx: new Float32Array(c), vy: new Float32Array(c) };
+            const l: Layer = { color, rigid: !!s.rigid, count: c, space: base.space, x: base.x, y: base.y, d: base.d, a: base.a, revealDelay: new Float32Array(0), ox: 0, oy: 0, sx: new Float32Array(c), sy: new Float32Array(c), vx: new Float32Array(c), vy: new Float32Array(c) };
             l.revealDelay = revealDelays(l);
             return l;
           }
@@ -513,6 +649,22 @@ export function DotCanvas({
           return l;
         });
         if (fx?.tint) for (const l of layers) l.ramp = tintRamp(l.color, fx.tint);
+        rigidIdx = layers.flatMap((l, i) => (l.rigid ? [i] : []));
+        if (fx?.animated && fx.live && !fxStill) {
+          const isLive = fx.live;
+          live = layers.map((l, li) => {
+            const mask = new Uint8Array(l.count);
+            const list: number[] = [];
+            for (let i = 0; i < l.count; i++) if (isLive(li, i)) {
+              mask[i] = 1;
+              list.push(i);
+            }
+            return list.length ? { mask, list: Uint32Array.from(list) } : undefined;
+          });
+          const c = document.createElement("canvas");
+          const g = c.getContext("2d");
+          if (g) still = { canvas: c, ctx: g };
+        }
         for (const [i, [dx, dy]] of Object.entries(pendingOffsets)) {
           const l = layers[Number(i)];
           if (l) {
