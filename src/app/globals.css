@@ -242,7 +242,7 @@
   @supports (animation-timeline: view()) and (timeline-scope: none) {
     #main { timeline-scope: --more-sheet; }
     [data-sheet="more"] { view-timeline: --more-sheet block; }
-    .audience { margin-top: -100svh; }
+    .audience { margin-top: -100svh; scroll-margin-top: -100svh; }
     .audience-bg { margin-bottom: 0; }
     .audience-content {
       animation: audience-lift linear both;
