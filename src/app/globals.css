@@ -178,6 +178,8 @@
 
 @layer base {
   html {
+    /* Light only, whatever the OS / browser theme (see also the color-scheme meta). */
+    color-scheme: only light;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     /* No rubber-band gap: overscroll above shows the hero blue, below shows the page colour.
