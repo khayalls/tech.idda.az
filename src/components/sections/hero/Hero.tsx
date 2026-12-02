@@ -218,6 +218,9 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
             className="pointer-events-none absolute inset-0 -z-[5] size-full [mask-image:linear-gradient(to_bottom,#000_70%,transparent_92%)]"
           />
 
+          {/* Atmosphere behind the art: the towers, ground and headline stay on top, untouched. */}
+          <HeroTexture texture={texture.texture} className="absolute inset-0 -z-[4]" />
+
           {/* Everything on the blue: scales and blurs as the next section covers the hero. */}
           <div
             ref={contentRef}
@@ -257,9 +260,6 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
             >
               <HeroArt className="w-full" controlRef={dotsRef} />
             </div>
-
-            {/* Texture over the background and the art, under the headline (z-10). */}
-            <HeroTexture texture={texture.texture} className="absolute inset-0 z-[5]" />
           </div>
 
           {texture.asked && <HeroTextureSwitch value={texture.texture} />}

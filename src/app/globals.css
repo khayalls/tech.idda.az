@@ -220,24 +220,20 @@
   }
 }
 
-/* Hero texture exploration (?texture=…). */
-@keyframes hero-grain {
-  0% { transform: translate(0, 0); }
-  17% { transform: translate(-7%, 4%); }
-  33% { transform: translate(5%, -9%); }
-  50% { transform: translate(-11%, -3%); }
-  67% { transform: translate(9%, 8%); }
-  83% { transform: translate(-3%, 11%); }
-  100% { transform: translate(0, 0); }
+/* Hero atmosphere exploration (?texture=…). */
+@keyframes hero-haze {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(8%); }
 }
-@keyframes hero-scan {
-  from { transform: translateY(-100%); }
-  to { transform: translateY(340%); }
+@keyframes hero-rays {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(3deg); }
 }
-@keyframes hero-flicker {
-  0%, 100% { opacity: 0; }
-  37% { opacity: 0.015; }
-  38% { opacity: 0; }
-  71% { opacity: 0.025; }
-  72% { opacity: 0; }
+@keyframes hero-grid-light {
+  from { mask-position: 0% 0%; -webkit-mask-position: 0% 0%; }
+  to { mask-position: 60% 40%; -webkit-mask-position: 60% 40%; }
+}
+@keyframes hero-bokeh {
+  from { transform: translate(-12px, 10px) scale(0.96); }
+  to { transform: translate(14px, -16px) scale(1.04); }
 }
