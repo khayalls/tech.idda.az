@@ -6,6 +6,7 @@ import type { DotCanvasControl } from "@/components/dots/DotCanvas";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { watchLines, type SplitLines } from "@/lib/split-lines";
 import { HERO_INTRO, HeroArt } from "./HeroArt";
+import { HeroRays } from "./HeroRays";
 import { HeroStars } from "./HeroStars";
 
 // Film grain over the gradient (Figma: texture layer at 20%).
@@ -218,6 +219,9 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
             wipe={HERO_INTRO}
             className="pointer-events-none absolute inset-0 -z-[5] size-full"
           />
+
+          {/* Light shafts from the glow, behind the art: the towers and headline stay on top. */}
+          <HeroRays className="absolute inset-0 -z-[4]" />
 
           {/* Everything on the blue: scales and blurs as the next section covers the hero. */}
           <div
