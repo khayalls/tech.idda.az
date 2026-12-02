@@ -195,7 +195,7 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
       }`}
     >
       {/* Progress along the longest path still ahead. */}
-      <div className="absolute inset-x-0 top-0 h-0.5 bg-[rgb(18_18_18/0.06)]" aria-hidden="true">
+      <div className="absolute inset-x-0 top-0 h-1 bg-[rgb(18_18_18/0.06)]" aria-hidden="true">
         <div
           className="h-full origin-left bg-accent transition-transform duration-700 ease-emphasized"
           style={{ transform: `scaleX(${Math.max(0.04, progress)})` }}
@@ -221,7 +221,7 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
           type="button"
           onClick={close}
           aria-label={t.close}
-          className="-mr-1 flex size-12 cursor-pointer items-center justify-center rounded-full bg-page transition-colors duration-200 hover:bg-[#ebebeb]"
+          className="-mr-1 flex size-12 cursor-pointer items-center justify-center rounded-full border border-[rgb(18_18_18/0.12)] transition-colors duration-200 hover:border-[rgb(18_18_18/0.3)]"
         >
           <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
             <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -234,7 +234,7 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
           key={screen.id}
           className={`container-page flex min-h-full flex-col ${
             dir > 0 ? "animate-step-in" : "animate-step-back"
-          } ${screen.kind === "question" ? "justify-center py-10 md:py-16" : "py-8 md:py-12"}`}
+          } ${screen.kind === "question" ? "justify-center pt-8 pb-[18vh] md:pt-12 md:pb-[22vh]" : "py-8 md:py-12"}`}
         >
           {screen.kind === "question" ? (
             <Question
@@ -308,13 +308,13 @@ function Question({
                 className={`group flex w-full cursor-pointer items-center gap-4 rounded-2xl border px-4 py-4 text-left transition-[background-color,border-color,color,opacity,transform] duration-200 ease-out active:scale-[0.99] md:px-5 md:py-5 ${
                   on
                     ? "border-neutral-950 bg-neutral-950 text-white"
-                    : "border-[#f1f1f1] bg-page hover:border-[rgb(18_18_18/0.14)]"
+                    : "border-[rgb(18_18_18/0.12)] bg-surface hover:border-[rgb(18_18_18/0.4)]"
                 } ${dim ? "opacity-40" : ""}`}
               >
                 <span
                   aria-hidden="true"
                   className={`hidden size-7 shrink-0 items-center justify-center rounded-lg border text-micro md:flex ${
-                    on ? "border-white/30 text-white" : "border-[rgb(18_18_18/0.12)] bg-surface text-tertiary"
+                    on ? "border-white/30 text-white" : "border-[rgb(18_18_18/0.12)] text-tertiary"
                   }`}
                 >
                   {LETTERS[i]}

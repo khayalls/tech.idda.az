@@ -71,7 +71,7 @@ export function FlowResult({
       </dl>
 
       {spec.note && (
-        <p className="mt-6 flex gap-3 rounded-2xl bg-page p-4 text-body-s text-secondary md:p-5">
+        <p className="mt-6 flex gap-3 text-body-s text-secondary">
           <svg viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0 text-accent" fill="none" aria-hidden="true">
             <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10 9v4.5M10 6.5v.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -118,7 +118,7 @@ function DirectorSwitch({ t, value, onChange }: { t: FlowText; value: Director; 
     <div role="radiogroup" aria-label={t.result.director} className="flex w-full items-center gap-3 md:w-auto">
       <span className="hidden text-caption text-tertiary md:inline">{t.result.director}</span>
       {/* Two equal columns, so the thumb (half the width) lines up with either option. */}
-      <div className="relative grid flex-1 grid-cols-2 rounded-full bg-page p-1 md:flex-none">
+      <div className="relative grid flex-1 grid-cols-2 rounded-full border border-[rgb(18_18_18/0.12)] p-1 md:flex-none">
         {/* Sliding thumb under the active option. */}
         <span
           aria-hidden="true"
@@ -166,7 +166,7 @@ function Steps({ t, steps }: { t: FlowText; steps: StepId[] }) {
             <span
               aria-hidden="true"
               className={`flex size-8 shrink-0 items-center justify-center rounded-full text-caption ${
-                s === "residency" ? "bg-accent text-white" : "bg-page text-secondary"
+                s === "residency" ? "bg-accent text-white" : "border border-[rgb(18_18_18/0.12)] text-secondary"
               }`}
             >
               {optional ? "+" : numbers[i]}
@@ -175,7 +175,7 @@ function Steps({ t, steps }: { t: FlowText; steps: StepId[] }) {
               <span className="text-body-m">
                 {step.title}
                 {optional && (
-                  <span className="ml-2 inline-block rounded-full bg-page px-2 py-0.5 align-middle text-micro text-tertiary">
+                  <span className="ml-2 inline-block rounded-full border border-[rgb(18_18_18/0.12)] px-2 py-0.5 align-middle text-micro text-tertiary">
                     {t.result.optional}
                   </span>
                 )}
@@ -319,7 +319,7 @@ function Finish({ t, id, answers, locale }: { t: FlowText; id: ResultId; answers
   const err = (k: ContactField) => (errors[k] ? f.errors[errors[k]!] : undefined);
 
   return (
-    <section className="mt-12 rounded-lg bg-page p-6 md:mt-16 md:p-10" aria-labelledby="flow-finish">
+    <section className="mt-12 md:mt-16" aria-labelledby="flow-finish">
       <p className="text-label-m text-accent">{f.eyebrow}</p>
       <h3 id="flow-finish" className="mt-3 text-heading-m">
         {copy.title}

@@ -12,15 +12,17 @@ import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react
  *  a submit attempt.
  */
 
-// Figma 09: #f5f5f5 field, #f1f1f1 hairline, 16px corners, 60px tall. On a grey card: white field.
+// Figma 09: #f5f5f5 field, #f1f1f1 hairline, 16px corners, 60px tall. "surface": white field, hairline.
 const box = (tone: "page" | "surface") =>
   `relative h-15 w-full rounded-2xl border ${tone === "surface" ? "bg-surface" : "bg-page"} transition-[border-color] duration-200 ease-out`;
-const boxState = (error: boolean, focused: boolean) =>
+const boxState = (error: boolean, focused: boolean, tone: "page" | "surface" = "page") =>
   error
     ? "border-[var(--text-error)]"
     : focused
       ? "border-[rgb(18_18_18/0.4)]"
-      : "border-[#f1f1f1] hover:border-[rgb(18_18_18/0.14)]";
+      : tone === "surface"
+        ? "border-[rgb(18_18_18/0.12)] hover:border-[rgb(18_18_18/0.24)]" // white field on white: visible hairline
+        : "border-[#f1f1f1] hover:border-[rgb(18_18_18/0.14)]";
 
 /** Restartable shake: the parent bumps `shake` to replay it. */
 const shakeStyle = (shake: number) =>
@@ -107,7 +109,7 @@ export function TextField({
   const errId = `${id}-error`;
   return (
     <div>
-      <div className={`${box(tone)} ${boxState(!!error, focused)}`} style={shakeStyle(shake)}>
+      <div className={`${box(tone)} ${boxState(!!error, focused, tone)}`} style={shakeStyle(shake)}>
         <input
           {...rest}
           id={id}
