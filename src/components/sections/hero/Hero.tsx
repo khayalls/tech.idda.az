@@ -186,6 +186,7 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
       ref={sectionRef}
       id="top"
       data-header="dark"
+      data-theme-color="#3A6DC5"
       className="relative h-[350svh] bg-blue-975 text-on-dark"
     >
       <div className="sticky top-0 h-svh min-h-[560px] overflow-hidden">

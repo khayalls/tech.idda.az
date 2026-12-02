@@ -106,12 +106,18 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
 
       {/* Phones: a plain 2-column grid, three benefits per column. Subgrid rows keep icons,
           titles and descriptions on shared lines across both columns. */}
-      <div ref={gridRef} className="rounded-b-[32px] bg-page shadow-[0_40px_60px_-20px_rgb(3_10_38/0.4)] md:hidden">
-        <ul className="container-page section-y grid grid-cols-2 gap-x-4 gap-y-12">
+      {/* A white sheet of #F6F6F6 cards: each card spans three subgrid rows (icon, title, text),
+          so both cards in a row share the same line positions and the same height. */}
+      <div
+        ref={gridRef}
+        data-sheet="more"
+        className="min-h-svh rounded-[32px] bg-surface shadow-[0_40px_60px_-20px_rgb(3_10_38/0.4)] md:hidden"
+      >
+        <ul className="container-page grid grid-cols-2 gap-3 py-16">
           {t.items.map((item, i) => (
-            <li key={item.title} className="row-span-3 grid grid-rows-subgrid gap-y-3">
-              <DotIcon name={item.icon as IconName} id={`more-${i}`} className="size-11" />
-              <h3 className="text-body-m text-primary">{item.title}</h3>
+            <li key={item.title} className="row-span-3 grid grid-rows-subgrid gap-y-2 rounded-2xl bg-[#F6F6F6] p-4">
+              <DotIcon name={item.icon as IconName} id={`more-${i}`} className="mb-2 size-8" />
+              <h3 className="text-[17px]/6 text-primary">{item.title}</h3>
               <p className="text-caption text-secondary">{item.body}</p>
             </li>
           ))}

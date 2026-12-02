@@ -18,8 +18,9 @@ export function FooterReveal({ children, className }: { children: ReactNode; cla
     const inner = innerRef.current;
     if (!outer || !inner) return;
     let raf = 0;
-    // Phones: no parallax. Mobile browsers resize the viewport while the toolbar collapses and
-    // deliver scroll in bursts, so the counter-translation visibly shook the footer.
+    // Phones: not from JS. Mobile browsers resize the viewport while the toolbar collapses and
+    // deliver scroll in bursts, so a JS counter-translation shook the footer. There the same
+    // motion runs as a CSS scroll-driven animation (globals.css), in step with the scroll.
     const phone = window.matchMedia("(max-width: 767px)");
     const update = () => {
       raf = 0;
@@ -48,8 +49,8 @@ export function FooterReveal({ children, className }: { children: ReactNode; cla
   }, []);
 
   return (
-    <div ref={outerRef} className={`relative overflow-hidden ${className ?? ""}`}>
-      <div ref={innerRef} className="origin-[50%_0%] will-change-transform">
+    <div ref={outerRef} className={`footer-reveal relative overflow-hidden ${className ?? ""}`}>
+      <div ref={innerRef} className="footer-reveal-inner origin-[50%_0%] will-change-transform">
         {children}
       </div>
     </div>

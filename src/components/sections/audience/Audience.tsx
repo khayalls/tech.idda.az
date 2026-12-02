@@ -39,6 +39,9 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
     // and the JS counter-translation lagged a frame behind it, so the content shook as the sheet
     // above slid off. There the section simply follows the previous one (see the classes below).
     const phone = window.matchMedia("(max-width: 767px)");
+    // Phones with scroll timelines get the CSS reveal (globals.css), so the uncover dim applies;
+    // without them the section just follows the sheet and only the cover dim makes sense.
+    const cssReveal = CSS.supports("animation-timeline: view()") && CSS.supports("timeline-scope: none");
     let raf = 0;
 
     const update = () => {
@@ -67,7 +70,7 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
       }
       // While the section top is still below the viewport top nothing of it is visible (the sheet
       // above covers it), but the sticky-bottom dim would be pushed up over the previous section.
-      if (dimRef.current) dimRef.current.style.opacity = rect.top > 1 ? "0" : String((phone.matches ? cover : depth) * 0.55);
+      if (dimRef.current) dimRef.current.style.opacity = rect.top > 1 ? "0" : String((phone.matches && !cssReveal ? cover : depth) * 0.55);
 
       // Visual: whole when a block's centre is mid-screen, transforming half-way between blocks.
       const centers = blocksRef.current.map((b) => {
@@ -120,12 +123,24 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
       ref={sectionRef}
       id="who-can-apply"
       data-header="dark"
-      className="relative z-0 -mt-8 bg-blue-975 text-on-dark md:-mt-[100svh]"
+      data-theme-color="#16336F"
+      className="audience relative z-0 -mt-8 bg-blue-975 text-on-dark md:-mt-[100svh]"
     >
       {/* Pinned background (Figma "Gradient"): cyan glow top left, brand blue top right. */}
-      <div aria-hidden="true" className="sticky top-0 h-svh overflow-hidden max-md:-mb-[100svh]">
+      <div aria-hidden="true" className="audience-bg sticky top-0 h-svh overflow-hidden max-md:-mb-[100svh]">
+        {/* Phones: a softer, wider glow — the desktop ellipse reads as a hard cyan patch on a
+            narrow screen. */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 md:hidden"
+          style={{
+            background:
+              "radial-gradient(120% 60% at -10% -5%, color-mix(in oklab, var(--color-cyan-400) 42%, transparent), transparent 70%)," +
+              "radial-gradient(110% 55% at 110% -5%, color-mix(in oklab, var(--color-blue-700) 70%, transparent), transparent 72%)," +
+              "linear-gradient(180deg, #16336f 0%, #0e2556 45%, #0b1e4a 75%, var(--color-blue-950) 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-0 max-md:hidden"
           style={{
             background:
               "radial-gradient(48% 62% at 0% 0%, color-mix(in oklab, var(--color-cyan-400) 85%, transparent), transparent 72%)," +
@@ -138,7 +153,7 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
 
       <div
         ref={contentRef}
-        className="sticky"
+        className="audience-content sticky"
         style={{ transformOrigin: "50% 50%" }}
       >
         <div className="container-page pt-28 pb-24 md:pt-32">
