@@ -221,3 +221,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Hero light shafts (HeroRays): a slow sway. */
+@keyframes hero-rays {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(3deg); }
+}
