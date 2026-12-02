@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { loadDots, type DotLayer } from "./dot-data";
 import { buildMorph, type MorphPair } from "./morph";
+import { stableVh } from "@/lib/viewport";
 
 export type DotSource = {
   src: string;
@@ -328,7 +329,7 @@ export function DotCanvas({
       let wipeBand = 1;
       const wipeDown = rv?.from !== "bottom";
       if (wipe) {
-        const vh = window.innerHeight;
+        const vh = stableVh();
         const p = Math.min(1, Math.max(0, (elapsed - (rv?.delay ?? 0)) / (rv?.duration ?? 1400)));
         const e = WIPE_FROM + (WIPE_TO - WIPE_FROM) * easeSine(p);
         wipeEdge = vh * (wipeDown ? e : 1 - e);

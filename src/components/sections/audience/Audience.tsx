@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { IconMorph, type IconMorphControl } from "@/components/dots/IconMorph";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { CheckDots } from "./CheckDots";
+import { stableVh } from "@/lib/viewport";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const ss = (a: number, b: number, v: number) => {
@@ -46,7 +47,7 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
 
     const update = () => {
       raf = 0;
-      const vh = window.innerHeight;
+      const vh = stableVh();
       const rect = section.getBoundingClientRect();
       const s = -rect.top / vh; // viewports scrolled into the section
       // Uncover: content holds still (counter-scroll) and comes forward from depth.
@@ -62,7 +63,8 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
         const lift = reveal < 1 ? (Math.min(1, Math.max(0, s)) - 1) * vh : 0;
         // At the end the content sticks with its bottom on the screen's bottom edge (negative
         // sticky top), so the next sheet slides over it instead of both scrolling away together.
-        content.style.top = `${Math.min(0, vh - content.offsetHeight)}px`;
+        const top = `${Math.min(0, vh - content.offsetHeight)}px`;
+        if (content.style.top !== top) content.style.top = top;
         const scale = 1 - 0.08 * depth;
         const fx = !phone.matches && depth > 0.001;
         content.style.transform = fx ? `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})` : "";

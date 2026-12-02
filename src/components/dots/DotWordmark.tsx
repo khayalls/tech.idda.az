@@ -31,6 +31,8 @@ type Props = {
   pitch?: number;
   /** Horizontal placement of the word inside the canvas (0 left … 1 right). */
   align?: number;
+  /** `align` from the md breakpoint (768px) up; defaults to `align`. */
+  alignMd?: number;
   /** CSS custom property holding a side inset for the word (the grid still fills the canvas). */
   insetVar?: string;
   /** Draw the unlit LED grid around the word (and light it under the pointer). Defaults to true. */
@@ -43,7 +45,7 @@ type Props = {
   className?: string;
 };
 
-export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = true, minPitch, className }: Props) {
+export function DotWordmark({ text, pitch = 9, align = 0.5, alignMd, insetVar, grid = true, minPitch, className }: Props) {
   const TEXT = text;
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -101,7 +103,8 @@ export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = tru
       const mm = o.measureText(TEXT);
       const th = mm.actualBoundingBoxAscent + mm.actualBoundingBoxDescent;
       o.fillStyle = "#000";
-      o.fillText(TEXT, inset * S + (fitW * S - mm.width) * align, (off.height - th) / 2 + mm.actualBoundingBoxAscent);
+      const ax = alignMd !== undefined && window.matchMedia("(min-width: 768px)").matches ? alignMd : align;
+      o.fillText(TEXT, inset * S + (fitW * S - mm.width) * ax, (off.height - th) / 2 + mm.actualBoundingBoxAscent);
       const px = o.getImageData(0, 0, off.width, off.height).data;
 
       hx = new Float32Array(n);
@@ -283,7 +286,7 @@ export function DotWordmark({ text, pitch = 9, align = 0.5, insetVar, grid = tru
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("pointerdown", onDown);
     };
-  }, [pitch, minPitch, TEXT, align, insetVar, grid]);
+  }, [pitch, minPitch, TEXT, align, alignMd, insetVar, grid]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }

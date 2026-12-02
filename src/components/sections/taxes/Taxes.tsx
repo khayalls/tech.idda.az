@@ -25,16 +25,18 @@ export function Taxes({ t }: { t: Dictionary["taxes"] }) {
           <div className="contents md:block md:col-span-4 xl:col-span-5">
             <StickyFade className="md:sticky md:top-[max(128px,calc(50svh-200px))]">
               <h2 className="sr-only">{t.label}</h2>
-              {/* Figure and caption share one width; both centred, so "for 20 years" sits under 0%. */}
+              {/* Figure and caption share one width. Phones: both left-aligned; md+: both centred, so
+                  "for 20 years" sits under 0%. */}
               <div className="w-[64%] max-w-[560px] md:w-full">
                 <DotWordmark
                   text="0%"
                   pitch={8}
-                  align={0.5}
+                  align={0}
+                  alignMd={0.5}
                   grid={false}
                   className="block aspect-[5/3] w-full cursor-crosshair touch-pan-y"
                 />
-                <p aria-hidden="true" className="mt-4 text-center text-heading-m text-primary md:mt-6 md:text-heading-l">
+                <p aria-hidden="true" className="mt-4 text-heading-m text-primary md:mt-6 md:text-center md:text-heading-l">
                   {t.sub}
                 </p>
               </div>

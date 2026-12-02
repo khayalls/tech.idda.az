@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { stableVh } from "@/lib/viewport";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -29,7 +30,7 @@ export function FooterReveal({ children, className }: { children: ReactNode; cla
         return;
       }
       const rect = outer.getBoundingClientRect();
-      const vh = window.innerHeight;
+      const vh = stableVh();
       const h = rect.height;
       const shown = Math.min(h, Math.max(0, vh - rect.top)); // px of footer inside the viewport
       const p = h ? clamp01(shown / Math.min(h, vh)) : 1;

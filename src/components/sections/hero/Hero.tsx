@@ -8,6 +8,7 @@ import { watchLines, type SplitLines } from "@/lib/split-lines";
 import { HERO_INTRO, HeroArt } from "./HeroArt";
 import { HeroRays } from "./HeroRays";
 import { HeroStars } from "./HeroStars";
+import { stableVh } from "@/lib/viewport";
 
 // Film grain over the gradient (Figma: texture layer at 20%).
 const GRAIN =
@@ -62,7 +63,7 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
     const update = () => {
       raf = 0;
       const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight;
+      const vh = stableVh();
       const cover = vh * COVER;
       const travel = Math.max(1, rect.height - vh - cover);
       const scrolled = -rect.top;

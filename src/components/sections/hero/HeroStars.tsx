@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { heroIntroStart, startHeroIntro, WIPE_FROM, WIPE_TO, wipeEase } from "./intro-clock";
+import { stableVh } from "@/lib/viewport";
 
 /** One star per this many CSS px² of hero area (≈ 520 stars at 1440×900). */
 const DENSITY = 2500;
@@ -112,7 +113,7 @@ export function HeroStars({ className = "", wipe }: Props) {
         const t0 = heroIntroStart();
         const p = t0 === undefined ? 0 : Math.min(1, Math.max(0, (now - t0 - wipeDelay) / wipeMs));
         if (p < 1) {
-          const vh = window.innerHeight;
+          const vh = stableVh();
           edge = vh * (WIPE_FROM + (WIPE_TO - WIPE_FROM) * wipeEase(p));
           band = 1 / (vh * WIPE_BAND);
         }

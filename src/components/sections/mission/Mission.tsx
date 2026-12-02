@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { DotGlobe, type DotGlobeControl } from "@/components/dots/DotGlobe";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { paintGradient, watchLines, type SplitLines } from "@/lib/split-lines";
+import { stableVh } from "@/lib/viewport";
 
 const AZ = { lon: 47.7, lat: 40.25 };
 const START = { lon: 18, lat: 14 }; // Europe / Africa facing, as in the Figma globe
@@ -47,7 +48,7 @@ export function Mission({ t }: { t: Dictionary["mission"] }) {
     const frame = (now: number) => {
       raf = 0;
       const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight;
+      const vh = stableVh();
       const qAll = clamp01(-rect.top / Math.max(1, rect.height - vh));
       // Story runs over the first ~78% of the pin; the rest is the exit.
       const q = clamp01(qAll / 0.78);

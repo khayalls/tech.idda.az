@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ElementType } from "react";
 import { paintGradient, watchLines, type SplitLines } from "@/lib/split-lines";
+import { stableVh } from "@/lib/viewport";
 
 type Props = {
   as?: ElementType;
@@ -46,7 +47,7 @@ export function ScrollLines({ as: Tag = "p", children, className, enterAt = 0.68
     const update = () => {
       raf = 0;
       if (!lines) return;
-      const vh = window.innerHeight;
+      const vh = stableVh();
       // Read every line position first, then write: interleaving reads with style writes forced
       // a layout per line per frame.
       for (let i = 0; i < lines.masks.length; i++) tops[i] = lines.masks[i].getBoundingClientRect().top;
