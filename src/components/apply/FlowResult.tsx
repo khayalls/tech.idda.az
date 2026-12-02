@@ -27,9 +27,9 @@ type StepText = {
 };
 
 /**
- * Result of the path finder: the path name, three figures (time · steps · state fee), an optional
- * callout, the steps (rows with details unfold; company paths switch steps by who the director
- * is) and the last step — mygov biznes for visitors with a VÖEN, a call-back form without one.
+ * Result of the path finder: the path name with an optional description, three figures
+ * (time · steps · state fee), the steps (rows with details unfold; company paths switch steps
+ * by who the director is) and the last step — mygov biznes for visitors with a VÖEN, a call-back form without one.
  * The Figma's separate "Technopark residency" panel is folded into the residency step itself.
  */
 export function FlowResult({
@@ -59,6 +59,8 @@ export function FlowResult({
       <h2 ref={headingRef} tabIndex={-1} className="text-heading-l outline-none md:text-heading-xl">
         {(t.result.paths as Record<PathLetter, string>)[letter]}
       </h2>
+      {/* The path's caveat or requirements, as a plain description under the name. */}
+      {spec.note && <p className="mt-4 max-w-[60ch] text-body-m text-secondary">{t.notes[spec.note]}</p>}
 
       {/* Time · steps · fee. */}
       <dl className="mt-8 grid grid-cols-3 gap-2 md:mt-10 md:gap-3">
@@ -66,16 +68,6 @@ export function FlowResult({
         <Figure value={t.result.stepsCount.replace("{n}", String(counted))} label={t.result.stepsNote} />
         <Figure value={t.result.fee} label={t.result.feeNote} />
       </dl>
-
-      {spec.note && (
-        <p className="mt-2 flex gap-3 rounded-2xl bg-surface p-4 text-body-s text-secondary md:mt-3 md:p-6">
-          <svg viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0 text-tertiary" fill="none" aria-hidden="true">
-            <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M10 9v4.5M10 6.5v.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          {t.notes[spec.note]}
-        </p>
-      )}
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4 md:mt-12">
         <h3 className="text-heading-s">{t.result.stepsHeading}</h3>
