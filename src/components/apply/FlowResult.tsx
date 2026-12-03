@@ -180,10 +180,10 @@ function Steps({ t, steps }: { t: FlowText; steps: StepId[] }) {
                 >
                   {head}
                   {/* Plus → minus, as in the FAQ. */}
-                  <span aria-hidden="true" className="relative mt-2 size-4 shrink-0 text-primary">
-                    <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current" />
+                  <span aria-hidden="true" className="relative mt-[9px] size-3.5 shrink-0 text-primary">
+                    <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 rounded-full bg-current" />
                     <span
-                      className={`absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-current transition-transform duration-300 ease-emphasized ${
+                      className={`absolute inset-y-0 left-1/2 w-[1.5px] -translate-x-1/2 rounded-full bg-current transition-transform duration-300 ease-emphasized ${
                         on ? "scale-y-0" : "scale-y-100"
                       }`}
                     />
