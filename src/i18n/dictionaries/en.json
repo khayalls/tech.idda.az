@@ -25,7 +25,8 @@
     "explore": "Explore benefits"
   },
   "mission": {
-    "title": "Grow your innovative business with tax benefits, export support and other opportunities"
+    "title": "Grow your innovative business with tax benefits, export support and other opportunities",
+    "effective": "From 1 January 2027"
   },
   "taxes": {
     "label": "0% tax for 20 years",
@@ -146,6 +147,10 @@
       {
         "question": "Are employees' salaries subject to tax?",
         "answer": "No. A 0% income tax rate applies to the monthly employment income of all employees engaged by a Technopark resident to carry out its activity.\nDuration: 20 years from 1 January 2027."
+      },
+      {
+        "question": "When do the benefits start?",
+        "answer": "The tax and social insurance benefits apply for 20 years from 1 January 2027."
       },
       {
         "question": "Are foreign employees subject to social insurance?",

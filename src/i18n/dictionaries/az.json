@@ -25,7 +25,8 @@
     "explore": "Üstünlüklərlə tanış ol"
   },
   "mission": {
-    "title": "Vergi güzəştləri, ixrac dəstəyi və digər imkanlarla innovativ biznesinizi inkişaf etdirin"
+    "title": "Vergi güzəştləri, ixrac dəstəyi və digər imkanlarla innovativ biznesinizi inkişaf etdirin",
+    "effective": "1 yanvar 2027-dən etibarən"
   },
   "taxes": {
     "label": "20 il müddətinə 0% vergi",
@@ -146,6 +147,10 @@
       {
         "question": "İşçilərin əmək haqqı vergiyə cəlb olunurmu?",
         "answer": "Xeyr. Texnologiyalar parkı rezidentinin fəaliyyətinin həyata keçirilməsi məqsədilə cəlb etdiyi bütün işçilərin muzdlu işdən əldə etdikləri aylıq gəlirlərə 0% gəlir vergisi dərəcəsi tətbiq edilir.\nMüddət: 1 yanvar 2027-ci ildən 20 il müddətinə."
+      },
+      {
+        "question": "Güzəştlər nə vaxtdan tətbiq olunur?",
+        "answer": "Vergi və sosial sığorta güzəştləri 1 yanvar 2027-ci ildən etibarən 20 il müddətinə tətbiq olunur."
       },
       {
         "question": "Əcnəbi işçilər sosial sığortaya cəlb olunurmu?",
