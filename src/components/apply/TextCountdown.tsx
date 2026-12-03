@@ -13,7 +13,15 @@ function parts(target: number) {
  * Plain-text DD:HH:MM:SS countdown in tabular figures. The server renders a placeholder
  * (the time is only known on the client), so hydration never mismatches.
  */
-export function TextCountdown({ target, className }: { target: number; className?: string }) {
+export function TextCountdown({
+  target,
+  separator = ":",
+  className,
+}: {
+  target: number;
+  separator?: string;
+  className?: string;
+}) {
   const [t, setT] = useState<number[] | null>(null);
 
   useEffect(() => {
@@ -25,7 +33,7 @@ export function TextCountdown({ target, className }: { target: number; className
 
   return (
     <span aria-hidden="true" className={`tabular-nums ${className ?? ""}`}>
-      {t ? t.map(pad).join(":") : "--:--:--:--"}
+      {(t ? t.map(pad) : ["--", "--", "--", "--"]).join(separator)}
     </span>
   );
 }
