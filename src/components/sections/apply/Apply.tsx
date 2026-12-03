@@ -1,5 +1,5 @@
 import { ApplyButton } from "@/components/apply/ApplyButton";
-import { LedCountdown } from "@/components/dots/LedCountdown";
+import { TextCountdown } from "@/components/apply/TextCountdown";
 import { ScrollLines } from "@/components/motion/ScrollLines";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -17,16 +17,20 @@ export function Apply({ t }: { t: Dictionary["apply"] }) {
       <div className="container-page flex py-24 md:py-32 xl:min-h-svh xl:items-center xl:py-28">
         <div className="mx-auto flex w-full max-w-[795px] flex-col items-center gap-10 xl:gap-12">
           {/* Countdown first, small, as the kicker; then the headline and what the date means. */}
-          {/* Countdown as a small kicker: noticeably smaller than the headline below it. */}
-          <div className="w-[210px] md:w-[300px]">
-            <p className="sr-only">{t.countdownLabel}</p>
-            <LedCountdown target={START} grid={false} className="block aspect-[795/105] w-full" />
-          </div>
+          {/* Countdown as a kicker right above the headline: plain tabular figures in the brand
+              gradient, smaller than the headline. */}
+          <p className="-mb-6 text-heading-m font-medium md:-mb-8 md:text-heading-l">
+            <span className="sr-only">{t.countdownLabel}</span>
+            <TextCountdown
+              target={START}
+              className="bg-clip-text text-transparent [background-image:linear-gradient(90deg,var(--color-cyan-400),var(--color-blue-700)_55%,var(--color-blue-950))]"
+            />
+          </p>
           <div className="flex flex-col items-center gap-4 md:gap-5">
-            <ScrollLines as="h2" className="max-w-[14ch] text-center text-heading-xl md:text-display-l">
+            <ScrollLines as="h2" className="max-w-[22ch] text-center text-heading-xl md:text-display-l">
               {t.title}
             </ScrollLines>
-            <p className="max-w-[46ch] text-center text-body-s text-secondary md:text-body-l">{t.description}</p>
+            <p className="max-w-[46ch] text-center text-pretty text-body-s text-secondary md:text-body-l">{t.description}</p>
           </div>
           <ApplyButton variant="ink" className="min-w-[200px]">
             {t.start}
