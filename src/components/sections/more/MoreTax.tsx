@@ -6,6 +6,8 @@ import { IconMorph, type IconMorphControl } from "@/components/dots/IconMorph";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { stableVh } from "@/lib/viewport";
 
+/** Experiment: a bento grid on every width instead of the pinned walkthrough on md+. */
+const BENTO = true;
 const STEP_SVH = 65; // scroll length per benefit (long enough to read each description)
 
 /**
@@ -44,7 +46,7 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
         other.style.boxShadow = "";
       }
       // Phones: static rounded bottom (classes), no per-frame radius / shadow repaint.
-      if (phone.matches) return;
+      if (phone.matches || BENTO) return;
       const travel = Math.max(1, rect.height - stableVh());
       const q = Math.min(0.9999, Math.max(0, -rect.top / travel));
       const next = Math.floor(q * n);
@@ -100,10 +102,9 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
     <section
       ref={sectionRef}
       data-header="light"
-      className="relative z-10 text-primary md:h-(--pin)"
+      className={`relative z-10 text-primary ${BENTO ? "" : "md:h-(--pin)"}`}
       style={{ ["--pin" as string]: `${100 + n * STEP_SVH}svh` }}
     >
-      <h2 className="sr-only">{t.title}</h2>
 
       {/* Phones: a plain 2-column grid, three benefits per column. Subgrid rows keep icons,
           titles and descriptions on shared lines across both columns. */}
@@ -112,11 +113,14 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
       <div
         ref={gridRef}
         data-sheet="more"
-        className="min-h-svh rounded-b-[32px] bg-page shadow-[0_40px_60px_-20px_rgb(3_10_38/0.4)] md:hidden"
+        className={`min-h-svh rounded-b-[32px] bg-page shadow-[0_40px_60px_-20px_rgb(3_10_38/0.4)] ${BENTO ? "" : "md:hidden"}`}
       >
+        <h2 className="sr-only md:not-sr-only md:block md:pt-32 md:pb-14 md:text-center md:text-heading-xl xl:pt-40 xl:pb-16 xl:text-display-l">
+          {t.title}
+        </h2>
         {/* Bottom padding = the side margin, so the last cards sit as far from the sheet's edge
             as from the screen's sides. */}
-        <ul className="container-page grid grid-cols-2 gap-3 pt-16 pb-(--page-margin)">
+        <ul className="container-page grid grid-cols-2 gap-3 pt-16 pb-(--page-margin) md:hidden">
           {t.items.map((item, i) => (
             <li key={item.title} className="row-span-3 grid grid-rows-subgrid gap-y-2 rounded-2xl bg-surface p-4">
               <DotIcon name={item.icon as IconName} id={`more-${i}`} className="mb-2 size-8" />
@@ -125,9 +129,53 @@ export function MoreTax({ t }: { t: Dictionary["moreTax"] }) {
             </li>
           ))}
         </ul>
+
+        {/* md+: bento. xl: one large card (2 rows) + two stacked, then three in a row.
+            md: wide, two pairs, wide. White cards on the page grey, each with its own icon. */}
+        <ul className="container-page hidden gap-4 pb-24 md:grid md:grid-cols-6 xl:grid-cols-12 xl:gap-5 xl:pb-32">
+          {t.items.map((item, i) => {
+            const big = i === 0;
+            const span = [
+              "md:col-span-6 xl:col-span-7 xl:row-span-2",
+              "md:col-span-3 xl:col-span-5",
+              "md:col-span-3 xl:col-span-5",
+              "md:col-span-3 xl:col-span-4",
+              "md:col-span-3 xl:col-span-4",
+              "md:col-span-6 xl:col-span-4",
+            ][i];
+            return (
+              <li
+                key={item.title}
+                className={`relative flex flex-col overflow-hidden rounded-3xl bg-surface p-8 xl:p-10 ${span} ${
+                  big ? "min-h-[320px] xl:min-h-[520px]" : "min-h-[240px] xl:min-h-[250px]"
+                }`}
+              >
+                <DotIcon
+                  name={item.icon as IconName}
+                  id={`bento-${i}`}
+                  className={big ? "size-14 xl:size-16" : "size-11 xl:size-12"}
+                />
+                <div className={big ? "mt-auto pt-10" : "pt-10"}>
+                  <h3 className={big ? "text-heading-m xl:text-heading-l" : "text-heading-s"}>{item.title}</h3>
+                  <p className={`mt-3 text-secondary ${big ? "max-w-[34ch] text-body-l" : "max-w-[40ch] text-body-m"}`}>
+                    {item.body}
+                  </p>
+                </div>
+                {big && (
+                  // Large card: the same icon, oversized and faint, as a backdrop on the right.
+                  <DotIcon
+                    name={item.icon as IconName}
+                    id={`bento-bg-${i}`}
+                    className="pointer-events-none absolute -top-6 -right-6 size-56 opacity-15 xl:-top-10 xl:-right-10 xl:size-80"
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      <div ref={stageRef} className="sticky top-0 hidden h-svh items-center bg-page md:flex">
+      <div ref={stageRef} className={`sticky top-0 hidden h-svh items-center bg-page ${BENTO ? "" : "md:flex"}`}>
         <div className="container-page flex flex-col gap-8 pt-16 md:flex-row md:items-center md:justify-center md:gap-6 md:pt-0 xl:gap-8">
 
           {/* Left: titles, right-aligned towards the visual. */}
