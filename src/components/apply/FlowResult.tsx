@@ -299,7 +299,7 @@ function Finish({ t, id, answers, locale }: { t: FlowText; id: ResultId; answers
   const err = (k: ContactField) => (errors[k] ? f.errors[errors[k]!] : undefined);
 
   return (
-    <section className="mt-8 rounded-lg bg-surface p-6 md:mt-12 md:p-10" aria-labelledby="flow-finish">
+    <section className="mt-8 rounded-2xl bg-surface p-6 md:mt-12 md:p-10" aria-labelledby="flow-finish">
       <p className="text-label-m text-secondary">{f.eyebrow}</p>
       <h3 id="flow-finish" className="mt-3 text-heading-m">
         {copy.title}
