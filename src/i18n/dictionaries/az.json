@@ -25,7 +25,7 @@
     "explore": "Üstünlüklərlə tanış ol"
   },
   "mission": {
-    "title": "Vergi güzəştləri, ixrac dəstəyi və digər imkanlarla innovativ biznesinizi inkişaf etdirin"
+    "title": "İnnovativ bizneslər üçün vergi güzəştləri, ixrac dəstəyi və digər imkanlar — 1 yanvar 2027-dən"
   },
   "taxes": {
     "label": "20 il müddətinə 0% vergi",
@@ -54,7 +54,7 @@
     ]
   },
   "beyond": {
-    "text": "Vergi güzəştlərindən əlavə, uyğun rezidentlər sosial sığorta güzəştlərindən, xarici mütəxəssislərin daha asan işə cəlb edilməsindən, daha ucuz bulud və proqram xidmətlərindən, həmçinin dövlət satınalmalarında üstünlüklərdən, ixrac dəstəyindən və qabaqcıl rəqəmsal həlləri sınaqdan keçirmək üçün tənzimləyici sandboksdan yararlanır."
+    "text": "Vergi və sosial sığorta güzəştləri ilə yanaşı, müvafiq rezidentlər xarici mütəxəssislərin cəlbi, sərfəli bulud və proqram xidmətləri, dövlət satınalmaları, ixrac dəstəyi və tənzimləyici “sandbox” imkanlarından da yararlanırlar."
   },
   "moreTax": {
     "title": "Vergidən daha artıq",
@@ -148,6 +148,10 @@
         "answer": "Xeyr. Texnologiyalar parkı rezidentinin fəaliyyətinin həyata keçirilməsi məqsədilə cəlb etdiyi bütün işçilərin muzdlu işdən əldə etdikləri aylıq gəlirlərə 0% gəlir vergisi dərəcəsi tətbiq edilir.\nMüddət: 1 yanvar 2027-ci ildən 20 il müddətinə."
       },
       {
+        "question": "Güzəştlər nə vaxtdan tətbiq olunur?",
+        "answer": "Vergi və sosial sığorta güzəştləri 1 yanvar 2027-ci ildən etibarən 20 il müddətinə tətbiq olunur."
+      },
+      {
         "question": "Əcnəbi işçilər sosial sığortaya cəlb olunurmu?",
         "answer": "Xeyr. Texnologiyalar parkının rezidenti, onun podratçısı və birbaşa subpodratçısı tərəfindən fəaliyyət məqsədilə işə cəlb edilən əcnəbilər və vətəndaşlığı olmayan şəxslər məcburi dövlət sosial sığortasına cəlb edilmirlər.\nMüddət: 1 yanvar 2027-ci ildən 20 il müddətinə."
       },
@@ -159,6 +163,7 @@
   },
   "apply": {
     "title": "20 illik vergisiz dövrünüz buradan başlayır",
+    "description": "Güzəştlər 1 yanvar 2027-ci ildən qüvvəyə minir və 20 il müddətinə tətbiq olunur. İndi müraciət edin ki, güzəştlər başlayanda hazır olasınız.",
     "countdownLabel": "Güzəştlərin 1 yanvar 2027-ci ildə başlamasına qalan vaxt",
     "units": {
       "days": "gün",

@@ -7,10 +7,11 @@
 export type SplitLines = { masks: HTMLElement[]; moves: HTMLElement[]; inners: HTMLElement[] };
 
 export function splitLines(el: HTMLElement): SplitLines {
-  const text = el.dataset.splitText ?? el.textContent?.replace(/\s+/g, " ").trim() ?? "";
+  const text = el.dataset.splitText ?? el.textContent?.replace(/[ \t\n\r\f]+/g, " ").trim() ?? "";
   el.dataset.splitText = text;
 
-  // 1. Lay out word by word to read the browser's line breaks.
+  // 1. Lay out word by word to read the browser's line breaks. Non-breaking spaces (U+00A0)
+  //    survive the collapse above, so "1 January 2027" stays one unbreakable word.
   el.textContent = "";
   const words = text.split(" ").map((w, i, arr) => {
     const s = document.createElement("span");

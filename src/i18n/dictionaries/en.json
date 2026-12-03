@@ -25,7 +25,7 @@
     "explore": "Explore benefits"
   },
   "mission": {
-    "title": "Grow your innovative business with tax benefits, export support and other opportunities"
+    "title": "Tax benefits, export support and more for innovative businesses — from 1 January 2027"
   },
   "taxes": {
     "label": "0% tax for 20 years",
@@ -54,7 +54,7 @@
     ]
   },
   "beyond": {
-    "text": "Beyond tax relief, eligible residents benefit from social insurance incentives, easier international hiring and lower cloud and software costs, alongside public procurement advantages, export support and a regulatory sandbox to test advanced digital solutions."
+    "text": "In addition to tax and social security benefits, eligible residents can also benefit from opportunities to attract foreign specialists, access cost-effective cloud and software services, participate in public procurement, receive export support, and make use of regulatory sandbox arrangements."
   },
   "moreTax": {
     "title": "More than tax",
@@ -148,6 +148,10 @@
         "answer": "No. A 0% income tax rate applies to the monthly employment income of all employees engaged by a Technopark resident to carry out its activity.\nDuration: 20 years from 1 January 2027."
       },
       {
+        "question": "When do the benefits start?",
+        "answer": "The tax and social insurance benefits apply for 20 years from 1 January 2027."
+      },
+      {
         "question": "Are foreign employees subject to social insurance?",
         "answer": "No. Foreigners and stateless persons employed for the activity by a Technopark resident, its contractor or its direct subcontractor are not subject to mandatory state social insurance.\nDuration: 20 years from 1 January 2027."
       },
@@ -158,7 +162,8 @@
     ]
   },
   "apply": {
-    "title": "Your 20 tax-free years start here",
+    "title": "Your 20 tax-free years start here",
+    "description": "The benefits take effect on 1 January 2027 and apply for 20 years. Apply now to be ready when they start.",
     "countdownLabel": "Time until the benefits start on 1 January 2027",
     "units": {
       "days": "days",

@@ -126,8 +126,10 @@ export function Audience({ t }: { t: Dictionary["audience"] }) {
       id="who-can-apply"
       data-header="dark"
       data-theme-color="#16336F"
-      className="audience relative z-0 -mt-8 bg-blue-975 text-on-dark md:-mt-[100svh]"
+      className="audience relative z-0 -mt-8 bg-blue-975 text-on-dark md:-mt-[100svh] md:-scroll-mt-[100svh]"
     >
+      {/* The section starts one screen early, under the sheet above (negative margin); the
+          negative scroll margin makes "#who-can-apply" land once it is fully uncovered. */}
       {/* Pinned background (Figma "Gradient"): cyan glow top left, brand blue top right. */}
       <div aria-hidden="true" className="audience-bg sticky top-0 h-svh overflow-hidden max-md:-mb-[100svh]">
         {/* Phones: a softer, wider glow — the desktop ellipse reads as a hard cyan patch on a

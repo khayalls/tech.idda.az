@@ -1,5 +1,5 @@
 import { ApplyButton } from "@/components/apply/ApplyButton";
-import { LedCountdown } from "@/components/dots/LedCountdown";
+import { TextCountdown } from "@/components/apply/TextCountdown";
 import { ScrollLines } from "@/components/motion/ScrollLines";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -11,33 +11,27 @@ const START = Date.UTC(2026, 11, 31, 20, 0, 0);
  * the residency path finder (ApplyFlow). The form itself lives in that full-screen flow.
  */
 export function Apply({ t }: { t: Dictionary["apply"] }) {
-  const units = [t.units.days, t.units.hours, t.units.minutes, t.units.seconds];
   return (
     <section id="apply" className="text-primary">
-      {/* Headline, countdown and the button, centred in one screen. */}
+      {/* Headline, description, then the button with the countdown under it, centred in one screen. */}
       <div className="container-page flex py-24 md:py-32 xl:min-h-svh xl:items-center xl:py-28">
-        <div className="mx-auto flex w-full max-w-[795px] flex-col items-center gap-10 xl:gap-12">
-          <ScrollLines as="h2" className="max-w-[14ch] text-center text-heading-xl md:text-display-l">
-            {t.title}
-          </ScrollLines>
-          <div className="w-full max-w-[640px]">
-            <p className="sr-only">{t.countdownLabel}</p>
-            <LedCountdown target={START} className="block aspect-[795/105] w-full" />
-            {/* Unit captions under each pair (Figma widths: 165 per pair, 45 per colon). */}
-            <div aria-hidden="true" className="mt-3 flex text-caption text-tertiary">
-              {units.map((u, i) => (
-                <span key={u} className="contents">
-                  {i > 0 && <span style={{ width: `${(45 / 795) * 100}%` }} />}
-                  <span className="text-center" style={{ width: `${(165 / 795) * 100}%` }}>
-                    {u}
-                  </span>
-                </span>
-              ))}
-            </div>
+        <div className="mx-auto flex w-full max-w-[795px] flex-col items-center xl:max-w-none gap-10 xl:gap-12">
+          <div className="flex flex-col items-center gap-4 md:gap-5">
+            <ScrollLines as="h2" className="max-w-[22ch] text-center xl:max-w-none xl:whitespace-nowrap text-heading-xl md:text-display-l">
+              {t.title}
+            </ScrollLines>
+            <p className="max-w-[46ch] text-center text-pretty xl:max-w-[60ch] text-body-s text-secondary md:text-body-l">{t.description}</p>
           </div>
-          <ApplyButton variant="ink" className="min-w-[200px]">
-            {t.start}
-          </ApplyButton>
+          {/* The button, with a quiet countdown right under it. */}
+          <div className="flex flex-col items-center gap-4">
+            <ApplyButton variant="ink" className="min-w-[200px]">
+              {t.start}
+            </ApplyButton>
+            <p className="text-caption text-tertiary">
+              <span className="sr-only">{t.countdownLabel}</span>
+              <TextCountdown target={START} separator=" : " />
+            </p>
+          </div>
         </div>
       </div>
     </section>
