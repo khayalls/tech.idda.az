@@ -412,12 +412,14 @@
       }
     },
     "finish": {
-      "eyebrow": "Last step",
       "has": {
         "title": "Start your application",
         "text": "With a VÖEN you can apply online on mygov biznes.",
         "cta": "Apply on mygov biznes",
-        "or": "or have a consultant call you"
+        "call": {
+          "title": "Talk to a consultant",
+          "text": "Leave your number and we will call you."
+        }
       },
       "none": {
         "title": "Let a consultant help you",
