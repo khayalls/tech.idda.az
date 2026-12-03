@@ -163,6 +163,7 @@
   },
   "apply": {
     "title": "20 illik vergisiz dövrünüz buradan başlayır",
+    "description": "Güzəştlər 1 yanvar 2027-ci ildən qüvvəyə minir və 20 il müddətinə tətbiq olunur. İndi müraciət edin ki, güzəştlər başlayanda hazır olasınız.",
     "countdownLabel": "Güzəştlərin 1 yanvar 2027-ci ildə başlamasına qalan vaxt",
     "units": {
       "days": "gün",

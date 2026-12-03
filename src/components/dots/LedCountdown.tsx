@@ -59,9 +59,14 @@ function parts(target: number, now: number) {
   return [d, h, m, s].map((v) => String(v).padStart(2, "0"));
 }
 
-type Props = { target: number; className?: string };
+type Props = {
+  target: number;
+  /** Draw the unlit LED board around the digits. Defaults to true. */
+  grid?: boolean;
+  className?: string;
+};
 
-export function LedCountdown({ target, className }: Props) {
+export function LedCountdown({ target, grid = true, className }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -195,6 +200,7 @@ export function LedCountdown({ target, className }: Props) {
           let v = Math.max(0, cur[i]);
           if (isColon[i]) v *= breathe;
           if (v < 0.06) {
+            if (!grid) continue;
             offPath.moveTo(x + R_OFF, y);
             offPath.arc(x, y, R_OFF, 0, Math.PI * 2);
             continue;
@@ -245,7 +251,7 @@ export function LedCountdown({ target, className }: Props) {
       ro.disconnect();
       io.disconnect();
     };
-  }, [target]);
+  }, [target, grid]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }
