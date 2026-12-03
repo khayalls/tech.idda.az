@@ -15,7 +15,7 @@ export function Apply({ t }: { t: Dictionary["apply"] }) {
     <section id="apply" className="text-primary">
       {/* Headline, countdown and the button, centred in one screen. */}
       <div className="container-page flex py-24 md:py-32 xl:min-h-svh xl:items-center xl:py-28">
-        <div className="mx-auto flex w-full max-w-[795px] flex-col items-center gap-10 xl:gap-12">
+        <div className="mx-auto flex w-full max-w-[795px] flex-col items-center xl:max-w-none gap-10 xl:gap-12">
           {/* Countdown first, small, as the kicker; then the headline and what the date means. */}
           {/* Countdown as a kicker right above the headline: plain tabular figures in the brand
               gradient, smaller than the headline. */}
@@ -27,10 +27,10 @@ export function Apply({ t }: { t: Dictionary["apply"] }) {
             />
           </p>
           <div className="flex flex-col items-center gap-4 md:gap-5">
-            <ScrollLines as="h2" className="max-w-[22ch] text-center text-heading-xl md:text-display-l">
+            <ScrollLines as="h2" className="max-w-[22ch] text-center xl:max-w-none xl:whitespace-nowrap text-heading-xl md:text-display-l">
               {t.title}
             </ScrollLines>
-            <p className="max-w-[46ch] text-center text-pretty text-body-s text-secondary md:text-body-l">{t.description}</p>
+            <p className="max-w-[46ch] text-center text-pretty xl:max-w-[60ch] text-body-s text-secondary md:text-body-l">{t.description}</p>
           </div>
           <ApplyButton variant="ink" className="min-w-[200px]">
             {t.start}
