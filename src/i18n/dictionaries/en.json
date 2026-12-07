@@ -61,32 +61,32 @@
     "items": [
       {
         "icon": "globe",
-        "title": "Hire globally",
+        "title": "Attracting Global Talent",
         "body": "No extra work permit for foreign specialists. Bring the team you need, from anywhere."
       },
       {
         "icon": "shield",
-        "title": "Lighter social insurance",
+        "title": "Social Security Benefits",
         "body": "Foreign employees are exempt from mandatory social insurance. For local staff, contributions can be based on 4× the minimum wage for 20 years."
       },
       {
         "icon": "building",
-        "title": "Government as a first customer",
+        "title": "Government as First Customer",
         "body": "Up to 20% price preference and no bid security in public tenders. The public sector can be your first customer."
       },
       {
         "icon": "cloud",
-        "title": "Cheaper cloud and software",
+        "title": "Affordable Cloud & Software",
         "body": "No VAT or withholding tax on foreign cloud and software services, so your infrastructure costs less as you scale."
       },
       {
         "icon": "export",
-        "title": "Export support",
+        "title": "Export Support",
         "body": "IDDA’s export package helps you enter new markets faster, with market-entry and export grants."
       },
       {
         "icon": "sandbox",
-        "title": "Regulatory sandbox",
+        "title": "Regulatory Sandbox",
         "body": "Test advanced digital and AI solutions in a controlled regulatory environment before a full launch."
       }
     ]
