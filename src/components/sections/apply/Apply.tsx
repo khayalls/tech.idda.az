@@ -14,7 +14,7 @@ export function Apply({ t }: { t: Dictionary["apply"] }) {
   return (
     <section id="apply" className="text-primary">
       {/* Headline, description, then the button with the countdown under it, centred in one screen. */}
-      <div className="container-page flex py-24 md:py-32 xl:min-h-svh xl:items-center xl:py-28">
+      <div className="container-page flex py-20 md:py-24 xl:py-32">
         <div className="mx-auto flex w-full max-w-[795px] flex-col items-center xl:max-w-none gap-10 xl:gap-12">
           <div className="flex flex-col items-center gap-4 md:gap-5">
             <ScrollLines as="h2" className="max-w-[22ch] text-center xl:max-w-none xl:whitespace-nowrap text-heading-xl md:text-display-l">

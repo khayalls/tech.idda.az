@@ -15,7 +15,7 @@ export function Faq({ t }: { t: Dictionary["faq"] }) {
 
   return (
     <section id="faq" className="text-primary">
-      <div className="container-page section-y flex flex-col items-center gap-10 md:gap-12">
+      <div className="container-page flex flex-col items-center gap-10 pt-(--section-y) md:gap-12">
         <ScrollLines as="h2" className="text-center text-heading-xl md:text-display-l">
           {t.title}
         </ScrollLines>
