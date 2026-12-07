@@ -52,7 +52,7 @@ export function LanguageSwitcher({ current, label, className = "" }: Props) {
       <ul
         id={listId}
         hidden={!open}
-        className="absolute top-full right-0 mt-2 min-w-20 overflow-hidden rounded-md bg-surface p-1 text-primary shadow-[0_8px_32px_rgb(18_18_18/0.12)]"
+        className="absolute top-full right-0 mt-2 min-w-20 overflow-hidden rounded-[20px] bg-surface p-1.5 text-primary shadow-[0_8px_32px_rgb(18_18_18/0.12)]"
       >
         {locales.map((l) => (
           <li key={l}>
@@ -62,7 +62,7 @@ export function LanguageSwitcher({ current, label, className = "" }: Props) {
               lang={l}
               aria-current={l === current ? "true" : undefined}
               onClick={() => setOpen(false)}
-              className="flex items-center rounded-sm px-3 py-2 text-label-m hover:bg-page aria-[current]:text-accent"
+              className="flex items-center justify-center rounded-[14px] px-3 py-2 text-label-m hover:bg-page aria-[current]:bg-page aria-[current]:text-accent"
             >
               {localeLabels[l]}
             </Link>
