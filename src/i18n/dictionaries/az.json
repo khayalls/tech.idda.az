@@ -417,12 +417,14 @@
       }
     },
     "finish": {
-      "eyebrow": "Son addım",
       "has": {
         "title": "Müraciətə başlayın",
         "text": "VÖEN-iniz olduğu üçün müraciəti mygov biznes-də onlayn göndərə bilərsiniz.",
         "cta": "mygov biznes ilə müraciət et",
-        "or": "və ya məsləhətçi sizə zəng etsin"
+        "call": {
+          "title": "Məsləhətçi ilə danışın",
+          "text": "Nömrənizi yazın, sizə zəng edək."
+        }
       },
       "none": {
         "title": "Məsləhətçi sizə kömək etsin",

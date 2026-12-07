@@ -60,7 +60,7 @@ export function FlowResult({
         {(t.result.paths as Record<PathLetter, string>)[letter]}
       </h2>
       {/* The path's caveat or requirements, as a plain description under the name. */}
-      {spec.note && <p className="mt-4 max-w-[60ch] text-body-m text-secondary">{t.notes[spec.note]}</p>}
+      {spec.note && <p className="mt-3 max-w-[60ch] text-body-m text-secondary">{t.notes[spec.note]}</p>}
 
       {/* Time · steps · fee. */}
       <dl className="mt-8 grid grid-cols-3 gap-2 md:mt-10 md:gap-3">
@@ -76,14 +76,13 @@ export function FlowResult({
       <Steps key={director} t={t} steps={steps} />
 
       <Finish t={t} id={id} answers={answers} locale={locale} />
-
     </div>
   );
 }
 
 function Figure({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex min-w-0 flex-col-reverse justify-end gap-1 rounded-2xl bg-surface p-3 md:p-6">
+    <div className="flex min-w-0 flex-col-reverse justify-end gap-1 rounded-2xl bg-surface px-3 py-4 md:p-6">
       <dt className="text-caption text-tertiary">{label}</dt>
       <dd className="text-body-m md:text-heading-s">{value}</dd>
     </div>
@@ -167,7 +166,7 @@ function Steps({ t, steps }: { t: FlowText; steps: StepId[] }) {
         return (
           <li
             key={s}
-            className="animate-step-in rounded-2xl bg-surface px-4 md:px-6"
+            className="animate-step-in rounded-2xl bg-surface px-5 md:px-6"
             style={{ animationDelay: `${i * 40}ms` }}
           >
             {expandable ? (
@@ -177,14 +176,14 @@ function Steps({ t, steps }: { t: FlowText; steps: StepId[] }) {
                   aria-expanded={on}
                   aria-controls={panelId}
                   onClick={() => setOpen(on ? null : s)}
-                  className="group flex w-full cursor-pointer items-start gap-4 py-5 text-left"
+                  className="group flex w-full cursor-pointer items-start gap-4 py-5 text-left md:py-6"
                 >
                   {head}
                   {/* Plus → minus, as in the FAQ. */}
-                  <span aria-hidden="true" className="relative mt-2 size-4 shrink-0 text-primary">
-                    <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current" />
+                  <span aria-hidden="true" className="relative mt-[9px] size-3.5 shrink-0 text-primary">
+                    <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 rounded-full bg-current" />
                     <span
-                      className={`absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-current transition-transform duration-300 ease-emphasized ${
+                      className={`absolute inset-y-0 left-1/2 w-[1.5px] -translate-x-1/2 rounded-full bg-current transition-transform duration-300 ease-emphasized ${
                         on ? "scale-y-0" : "scale-y-100"
                       }`}
                     />
@@ -215,7 +214,7 @@ function Steps({ t, steps }: { t: FlowText; steps: StepId[] }) {
                 </div>
               </>
             ) : (
-              <div className="flex items-start gap-4 py-5 pr-8">{head}</div>
+              <div className="flex items-start gap-4 py-5 pr-8 md:py-6">{head}</div>
             )}
           </li>
         );
@@ -241,6 +240,9 @@ function Details({ t, details }: { t: FlowText; details: NonNullable<StepText["d
 /* ─── Last step ─── */
 
 type Status = "idle" | "sending" | "done";
+
+/** White block of the last step (same radius and padding rhythm as the step rows). */
+const CARD = "rounded-2xl bg-surface p-5 md:p-8";
 
 function Finish({ t, id, answers, locale }: { t: FlowText; id: ResultId; answers: Answers; locale: Locale }) {
   const hasVoen = id.startsWith("has.");
@@ -298,93 +300,111 @@ function Finish({ t, id, answers, locale }: { t: FlowText; id: ResultId; answers
 
   const err = (k: ContactField) => (errors[k] ? f.errors[errors[k]!] : undefined);
 
-  return (
-    <section className="mt-8 rounded-lg bg-surface p-6 md:mt-12 md:p-10" aria-labelledby="flow-finish">
-      <p className="text-label-m text-secondary">{f.eyebrow}</p>
-      <h3 id="flow-finish" className="mt-3 text-heading-m">
-        {copy.title}
-      </h3>
-      <p className="mt-3 text-body-m text-tertiary">{copy.text}</p>
+  const success = (
+    <div role="status" className="flex animate-step-in items-start gap-4">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-white">
+        <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
+          <path d="m5 10.5 3.2 3L15 6.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <span>
+        <span className="block text-body-l">{f.success.title}</span>
+        <span className="block text-body-s text-tertiary">{f.success.text}</span>
+      </span>
+    </div>
+  );
 
-      {hasVoen && (
-        <>
+  const form = (
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
+      {!hasVoen && (
+        <TextField
+          name="fullName"
+          label={f.fullName}
+          autoComplete="name"
+          value={values.fullName}
+          onChange={set("fullName")}
+          error={err("fullName")}
+          shake={shake.fullName}
+        />
+      )}
+      <TextField
+        name="phone"
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        label={f.phone}
+        value={values.phone}
+        onChange={set("phone")}
+        error={err("phone")}
+        shake={shake.phone}
+        trailing={
+          hasVoen ? (
+            <button
+              type="submit"
+              aria-label={f.send}
+              disabled={status === "sending"}
+              className="absolute top-1/2 right-2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-neutral-950 text-white transition-[background-color,transform] duration-200 hover:bg-neutral-800 active:scale-95 disabled:opacity-60"
+            >
+              {status === "sending" ? (
+                <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              ) : (
+                <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
+                  <path d="M4 10h12m0 0-5-5m5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+            </button>
+          ) : undefined
+        }
+      />
+      {formError && (
+        <p role="alert" className="text-body-s text-[var(--text-error)]">
+          {formError}
+        </p>
+      )}
+      {!hasVoen && (
+        <div className="mt-1">
+          <SubmitButton busy={status === "sending"} label={f.none.cta} busyLabel={f.sending} />
+        </div>
+      )}
+    </form>
+  );
+
+  const contact = status === "done" ? success : form;
+
+  return (
+    <div className="mt-10 flex flex-col gap-2 md:mt-12">
+      <section className={CARD} aria-labelledby="flow-finish">
+        <h3 id="flow-finish" className="text-heading-m">
+          {copy.title}
+        </h3>
+        <p className="mt-2 text-body-m text-tertiary">{copy.text}</p>
+        {hasVoen ? (
           <a
             href={MYGOV_BIZNES_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonClasses({ variant: "ink", className: "mt-8 w-full" })}
+            className={buttonClasses({ variant: "ink", className: "mt-6 w-full md:mt-8" })}
           >
             {f.has.cta}
             <svg viewBox="0 0 20 20" className="size-4" fill="none" aria-hidden="true">
               <path d="M6 14 14 6m0 0H7m7 0v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </a>
-          <p className="my-6 text-center text-caption text-tertiary">{f.has.or}</p>
-        </>
-      )}
+        ) : (
+          <div className="mt-6 md:mt-8">{contact}</div>
+        )}
+      </section>
 
-      {status === "done" ? (
-        <div role="status" className={`flex animate-step-in items-start gap-4 ${hasVoen ? "" : "mt-8"}`}>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-950 text-white">
-            <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
-              <path d="m5 10.5 3.2 3L15 6.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span>
-            <span className="block text-body-l">{f.success.title}</span>
-            <span className="block text-body-s text-tertiary">{f.success.text}</span>
-          </span>
-        </div>
-      ) : (
-        <form noValidate onSubmit={onSubmit} className={`flex flex-col gap-4 ${hasVoen ? "" : "mt-8"}`}>
-          {!hasVoen && (
-            <TextField
-              name="fullName"
-              label={f.fullName}
-              autoComplete="name"
-              value={values.fullName}
-              onChange={set("fullName")}
-              error={err("fullName")}
-              shake={shake.fullName}
-            />
-          )}
-          <TextField
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            label={f.phone}
-            value={values.phone}
-            onChange={set("phone")}
-            error={err("phone")}
-            shake={shake.phone}
-            trailing={
-              hasVoen ? (
-                <button
-                  type="submit"
-                  aria-label={f.send}
-                  disabled={status === "sending"}
-                  className="absolute top-1/2 right-2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-neutral-950 text-white transition-[background-color,transform] duration-200 hover:bg-neutral-800 active:scale-95 disabled:opacity-60"
-                >
-                  {status === "sending" ? (
-                    <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  ) : (
-                    <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
-                      <path d="M4 10h12m0 0-5-5m5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  )}
-                </button>
-              ) : undefined
-            }
-          />
-          {formError && (
-            <p role="alert" className="text-body-s text-[var(--text-error)]">
-              {formError}
-            </p>
-          )}
-          {!hasVoen && <SubmitButton busy={status === "sending"} label={f.none.cta} busyLabel={f.sending} />}
-        </form>
+      {/* With a VÖEN the call-back is the alternative, so it gets its own smaller block. */}
+      {hasVoen && (
+        <section className={CARD} aria-labelledby="flow-call">
+          <h4 id="flow-call" className="text-body-l">
+            {f.has.call.title}
+          </h4>
+          <p className="mt-1 text-body-s text-tertiary">{f.has.call.text}</p>
+          <div className="mt-5 md:mt-6">{contact}</div>
+        </section>
       )}
-    </section>
+    </div>
   );
 }

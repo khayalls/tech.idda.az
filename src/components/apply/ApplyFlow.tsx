@@ -214,12 +214,12 @@ export function ApplyFlow({ t, locale }: { t: FlowText; locale: Locale }) {
             <button
               type="button"
               onClick={back}
-              className="-ml-3 flex h-12 cursor-pointer items-center gap-2 rounded-full px-3 text-label-m text-tertiary transition-colors duration-200 hover:text-primary"
+              aria-label={t.back}
+              className="-ml-1 flex size-12 cursor-pointer items-center justify-center rounded-full bg-surface transition-colors duration-200 hover:bg-white/60"
             >
               <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
                 <path d="M16 10H4m0 0 5-5m-5 5 5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              {t.back}
             </button>
           ) : (
             <>
